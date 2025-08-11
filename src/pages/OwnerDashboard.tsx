@@ -1,9 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { Plus, Home, Clock, CheckCircle, XCircle, Eye, Edit, TrendingUp, Users, MapPin, Settings, HelpCircle, LogOut, Bell, Search } from 'lucide-react';
 import { DUMMY_ROOMS } from '../data/dummyRooms';
 import { Room } from '../types/room';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuthStore } from '../store/authStore'; // Changed from useAuth
 import RoomCard from '../components/rooms/RoomCard';
 import AddRoomForm from '../components/forms/AddRoomForm';
 import { Button } from '../components/ui/button';
@@ -13,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
 
 const OwnerDashboard: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, logout } = useAuthStore(); // Changed from useAuth()
   const [selectedTab, setSelectedTab] = useState('all');
   const [showAddRoomForm, setShowAddRoomForm] = useState(false);
   const [rooms, setRooms] = useState(DUMMY_ROOMS.filter(room => room.ownerId === user?.id));

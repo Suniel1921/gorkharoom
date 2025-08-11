@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Users, Home, Clock, CheckCircle, XCircle, AlertTriangle, TrendingUp, Shield, Activity, Settings, HelpCircle, LogOut, Database, BarChart3, Bell, Search } from 'lucide-react';
 import { DUMMY_ROOMS } from '../data/dummyRooms';
@@ -10,13 +9,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
-import { useAuth } from '../contexts/AuthContext';
-import { toast } from '../hooks/use-toast';
+import { useAuthStore } from '../store/authStore'; // Changed from useAuth
+import { useToast } from '../hooks/use-toast';
 
 const AdminDashboard: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, logout } = useAuthStore(); // Changed from useAuth()
   const [selectedTab, setSelectedTab] = useState('pending');
   const [rooms, setRooms] = useState(DUMMY_ROOMS);
+
+  const { toast } = useToast();
 
   const roomStats = {
     total: rooms.length,

@@ -1,10 +1,8 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "./components/theme/ThemeProvider";
 import LoginForm from "./components/auth/LoginForm";
 import HomePage from "./pages/HomePage";
@@ -16,11 +14,18 @@ import RoomDetailedPage from "./pages/RoomDetailedPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 
+// 1. Import from the Zustand store and useEffect from React
+import { useEffect } from "react";
+import { useAuthStore } from "./store/authStore"; 
+
 const queryClient = new QueryClient();
 
 const AppRoutes = () => {
-  const { isAuthenticated, user, isLoading } = useAuth();
+  // 2. Use the Zustand hook to get auth state.
+  // This replaces `useAuth()`.
+  const { isLoading } = useAuthStore();
 
+  // The loading logic remains the same.
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -32,6 +37,8 @@ const AppRoutes = () => {
     );
   }
 
+  // The rest of your routing logic is unchanged.
+  // ProtectedRoute will now internally use useAuthStore instead of useAuth.
   return (
     <Routes>
       {/* Home page shows hero section and featured rooms */}
@@ -49,7 +56,6 @@ const AppRoutes = () => {
           </ProtectedRoute>
         } 
       />
-      
       <Route 
         path="/searcher-dashboard" 
         element={
@@ -68,7 +74,6 @@ const AppRoutes = () => {
           </ProtectedRoute>
         } 
       />
-      
       <Route 
         path="/owner-dashboard" 
         element={
@@ -77,7 +82,6 @@ const AppRoutes = () => {
           </ProtectedRoute>
         } 
       />
-
       <Route 
         path="/owner-dashboard/analytics" 
         element={
@@ -96,7 +100,6 @@ const AppRoutes = () => {
           </ProtectedRoute>
         } 
       />
-      
       <Route 
         path="/admin-dashboard" 
         element={
@@ -105,7 +108,6 @@ const AppRoutes = () => {
           </ProtectedRoute>
         } 
       />
-
       <Route 
         path="/admin-dashboard/users" 
         element={
@@ -114,7 +116,6 @@ const AppRoutes = () => {
           </ProtectedRoute>
         } 
       />
-
       <Route 
         path="/admin-dashboard/analytics" 
         element={
@@ -135,20 +136,29 @@ const AppRoutes = () => {
   );
 };
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ThemeProvider defaultTheme="system" storageKey="roomspace-theme">
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AuthProvider>
+const App = () => {
+  // 3. Get the checkAuth action from the store.
+  const checkAuth = useAuthStore(state => state.checkAuth);
+
+  // 4. Call checkAuth once when the app component mounts.
+  // This replaces the useEffect logic that was inside AuthProvider.
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider defaultTheme="system" storageKey="roomspace-theme">
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
             <AppRoutes />
-          </AuthProvider>
-        </BrowserRouter>
-      </TooltipProvider>
-    </ThemeProvider>
-  </QueryClientProvider>
-);
+          </BrowserRouter>
+        </TooltipProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;

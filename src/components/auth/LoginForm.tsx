@@ -1,30 +1,41 @@
-
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { toast } from '../../hooks/use-toast';
-import { DUMMY_CREDENTIALS } from '../../types/auth';
+import { useToast } from '../../hooks/use-toast'; // Assuming this hook exists for shadcn/ui toast
+import { DUMMY_CREDENTIALS, User } from '../../types/auth';
+
+// 1. Import from the Zustand store
+import { useAuthStore } from '../../store/authStore';
 
 const LoginForm: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<'searcher' | 'owner' | 'admin'>('searcher');
-  const { login, isLoading } = useAuth();
+  // The 'selectedRole' state is only for the UI, so it stays as local state.
+  const [selectedRole, setSelectedRole] = useState<User['role']>('searcher');
+  
+  // 2. Get state and actions from the Zustand store instead of the context
+  const { login, isLoading } = useAuthStore();
+  
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // The login logic itself doesn't need to change, as the `login` function
+    // from the store has the same signature.
     const success = await login({ email, password });
     
     if (success) {
+      // Note: The redirection is now handled inside the `login` action in the store.
+      // The toast can still be shown here if desired, though it might be briefly
+      // visible before the page redirects.
       toast({
         title: "Login Successful",
-        description: "Welcome to RoomRental Nepal!",
+        description: "Welcome back! Redirecting...",
       });
     } else {
       toast({
@@ -35,13 +46,14 @@ const LoginForm: React.FC = () => {
     }
   };
 
-  const handleQuickLogin = (role: 'searcher' | 'owner' | 'admin') => {
+  const handleQuickLogin = (role: User['role']) => {
     const credentials = DUMMY_CREDENTIALS[role];
     setEmail(credentials.email);
     setPassword(credentials.password);
     setSelectedRole(role);
   };
 
+  // The rest of the JSX remains exactly the same.
   return (
     <div className="min-h-screen bg-gradient-to-br from-rose-50 to-orange-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">

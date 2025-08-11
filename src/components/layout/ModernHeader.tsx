@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Search, User, LogOut, Settings, Grid, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,11 +11,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ThemeToggle } from '../theme/ThemeToggle';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuthStore } from '../../store/authStore'; // Changed from useAuth
 import { useNavigate } from 'react-router-dom';
 
 const ModernHeader: React.FC = () => {
-  const { user, logout, isAuthenticated } = useAuth();
+  const { user, logout, isAuthenticated } = useAuthStore(); // Changed from useAuth()
   const navigate = useNavigate();
 
   const handleShowAllRooms = () => {

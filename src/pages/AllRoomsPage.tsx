@@ -7,7 +7,7 @@ import SearchFilters from '../components/search/SearchFilters';
 import { Room, SearchFilters as SearchFiltersType } from '../types/room';
 import { Button } from '../components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuthStore } from '../store/authStore';
 
 // Mock data fetch function
 const fetchAllRooms = async (): Promise<Room[]> => {
@@ -196,7 +196,7 @@ const AllRoomsPage: React.FC = () => {
   const [filters, setFilters] = useState<SearchFiltersType>({});
   const [showFilters, setShowFilters] = useState(false);
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuthStore();
 
   const { data: rooms = [], isLoading, error } = useQuery({
     queryKey: ['allRooms'],
@@ -352,7 +352,7 @@ const AllRoomsPage: React.FC = () => {
                     key={room.id}
                     room={room}
                     onView={handleViewRoom}
-                    userRole="searcher"
+                    userRole={user?.role || 'searcher'}
                   />
                 ))}
               </div>

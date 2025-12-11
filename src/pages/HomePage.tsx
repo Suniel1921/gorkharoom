@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 const fetchFeaturedRooms = async (): Promise<Room[]> => {
   // Simulated API call
   await new Promise(resolve => setTimeout(resolve, 1000));
-  
+
   return [
     {
       id: '1',
@@ -27,11 +27,11 @@ const fetchFeaturedRooms = async (): Promise<Room[]> => {
       roomType: 'studio',
       amenities: ['WiFi', 'Parking', 'Kitchen Access', 'Laundry', 'Security'],
       images: [
-        'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop', public_id: 'h1' },
+        { url: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop', public_id: 'h2' },
+        { url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop', public_id: 'h3' },
+        { url: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop', public_id: 'h4' },
+        { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop', public_id: 'h5' }
       ],
       ownerId: '2',
       ownerName: 'Rajesh Thapa',
@@ -72,9 +72,9 @@ const fetchFeaturedRooms = async (): Promise<Room[]> => {
       roomType: 'single',
       amenities: ['WiFi', 'Water Tank', 'Backup Power', 'Security'],
       images: [
-        'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop', public_id: 'h6' },
+        { url: 'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop', public_id: 'h7' },
+        { url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop', public_id: 'h8' }
       ],
       ownerId: '3',
       ownerName: 'Sunita Magar',
@@ -115,9 +115,9 @@ const fetchFeaturedRooms = async (): Promise<Room[]> => {
       roomType: 'double',
       amenities: ['WiFi', 'Kitchen Access', 'Study Table', 'Wardrobe'],
       images: [
-        'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop', public_id: 'h9' },
+        { url: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop', public_id: 'h10' },
+        { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop', public_id: 'h11' }
       ],
       ownerId: '4',
       ownerName: 'Krishna Shrestha',
@@ -185,8 +185,8 @@ const HomePage: React.FC = () => {
     <div className="min-h-screen bg-background">
       <ModernHeader />
       <HeroSection />
-      <FeaturedRooms 
-        rooms={rooms} 
+      <FeaturedRooms
+        rooms={rooms}
         onViewRoom={handleViewRoom}
         userRole="searcher"
       />

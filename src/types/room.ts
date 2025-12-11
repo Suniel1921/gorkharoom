@@ -12,7 +12,7 @@ export interface Room {
   };
   roomType: 'single' | 'double' | 'shared' | 'studio' | 'apartment';
   amenities: string[];
-  images: string[];
+  images: { url: string; public_id: string }[];
   ownerId: string;
   ownerName: string;
   ownerPhone: string;

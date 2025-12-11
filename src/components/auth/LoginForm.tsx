@@ -1,38 +1,29 @@
+// src/components/auth/LoginForm.tsx
+
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { useToast } from '../../hooks/use-toast'; // Assuming this hook exists for shadcn/ui toast
-import { DUMMY_CREDENTIALS, User } from '../../types/auth';
-
-// 1. Import from the Zustand store
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '../ui/card';
+import { useToast } from '../../hooks/use-toast';
 import { useAuthStore } from '../../store/authStore';
+import { Link } from 'react-router-dom';
 
 const LoginForm: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  // The 'selectedRole' state is only for the UI, so it stays as local state.
-  const [selectedRole, setSelectedRole] = useState<User['role']>('searcher');
   
-  // 2. Get state and actions from the Zustand store instead of the context
   const { login, isLoading } = useAuthStore();
-  
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // The login logic itself doesn't need to change, as the `login` function
-    // from the store has the same signature.
-    const success = await login({ email, password });
+    const result = await login({ email, password });
     
-    if (success) {
-      // Note: The redirection is now handled inside the `login` action in the store.
-      // The toast can still be shown here if desired, though it might be briefly
-      // visible before the page redirects.
+    if (result.success) {
       toast({
         title: "Login Successful",
         description: "Welcome back! Redirecting...",
@@ -40,20 +31,12 @@ const LoginForm: React.FC = () => {
     } else {
       toast({
         title: "Login Failed",
-        description: "Invalid email or password. Please try again.",
+        description: result.message || "An unknown error occurred. Please try again.",
         variant: "destructive",
       });
     }
   };
 
-  const handleQuickLogin = (role: User['role']) => {
-    const credentials = DUMMY_CREDENTIALS[role];
-    setEmail(credentials.email);
-    setPassword(credentials.password);
-    setSelectedRole(role);
-  };
-
-  // The rest of the JSX remains exactly the same.
   return (
     <div className="min-h-screen bg-gradient-to-br from-rose-50 to-orange-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
@@ -122,59 +105,14 @@ const LoginForm: React.FC = () => {
               </Button>
             </form>
           </CardContent>
-        </Card>
-
-        {/* Quick Login Options */}
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle className="text-lg">Quick Login (Demo)</CardTitle>
-            <CardDescription>
-              Use these credentials to test different user roles
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Button
-              variant="outline"
-              className="w-full justify-start text-left"
-              onClick={() => handleQuickLogin('searcher')}
-            >
-              <div className="flex items-center space-x-3">
-                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                <div>
-                  <p className="font-medium">Room Searcher</p>
-                  <p className="text-xs text-gray-500">searcher@example.com</p>
-                </div>
-              </div>
-            </Button>
-            
-            <Button
-              variant="outline"
-              className="w-full justify-start text-left"
-              onClick={() => handleQuickLogin('owner')}
-            >
-              <div className="flex items-center space-x-3">
-                <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                <div>
-                  <p className="font-medium">Room Owner</p>
-                  <p className="text-xs text-gray-500">owner@example.com</p>
-                </div>
-              </div>
-            </Button>
-            
-            <Button
-              variant="outline"
-              className="w-full justify-start text-left"
-              onClick={() => handleQuickLogin('admin')}
-            >
-              <div className="flex items-center space-x-3">
-                <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                <div>
-                  <p className="font-medium">Administrator</p>
-                  <p className="text-xs text-gray-500">admin@example.com</p>
-                </div>
-              </div>
-            </Button>
-          </CardContent>
+          <CardFooter className="flex justify-center">
+             <p className="text-center text-sm text-muted-foreground">
+                Don't have an account?{" "}
+                <Link to="/register" className="underline text-rose-600 hover:text-rose-800">
+                  Sign Up
+                </Link>
+              </p>
+          </CardFooter>
         </Card>
       </div>
     </div>

@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 const fetchRoomById = async (roomId: string): Promise<Room> => {
   // Simulated API call
   await new Promise(resolve => setTimeout(resolve, 1000));
-  
+
   // Mock rooms data - same as in other files
   const rooms: Room[] = [
     {
@@ -27,11 +27,11 @@ const fetchRoomById = async (roomId: string): Promise<Room> => {
       roomType: 'studio',
       amenities: ['WiFi', 'Parking', 'Kitchen Access', 'Laundry', 'Security'],
       images: [
-        'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop', public_id: 'rd1' },
+        { url: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop', public_id: 'rd2' },
+        { url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop', public_id: 'rd3' },
+        { url: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop', public_id: 'rd4' },
+        { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop', public_id: 'rd5' }
       ],
       ownerId: '2',
       ownerName: 'Rajesh Thapa',
@@ -72,9 +72,9 @@ const fetchRoomById = async (roomId: string): Promise<Room> => {
       roomType: 'single',
       amenities: ['WiFi', 'Water Tank', 'Backup Power', 'Security'],
       images: [
-        'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop', public_id: 'rd6' },
+        { url: 'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop', public_id: 'rd7' },
+        { url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop', public_id: 'rd8' }
       ],
       ownerId: '3',
       ownerName: 'Sunita Magar',
@@ -115,9 +115,9 @@ const fetchRoomById = async (roomId: string): Promise<Room> => {
       roomType: 'double',
       amenities: ['WiFi', 'Kitchen Access', 'Study Table', 'Wardrobe'],
       images: [
-        'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop', public_id: 'rd9' },
+        { url: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop', public_id: 'rd10' },
+        { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop', public_id: 'rd11' }
       ],
       ownerId: '4',
       ownerName: 'Krishna Shrestha',
@@ -158,9 +158,9 @@ const fetchRoomById = async (roomId: string): Promise<Room> => {
       roomType: 'apartment',
       amenities: ['WiFi', 'Parking', 'Kitchen Access', 'Laundry', 'Security', 'Balcony'],
       images: [
-        'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop', public_id: 'rd12' },
+        { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop', public_id: 'rd13' },
+        { url: 'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop', public_id: 'rd14' }
       ],
       ownerId: '5',
       ownerName: 'Pemba Sherpa',
@@ -193,7 +193,7 @@ const fetchRoomById = async (roomId: string): Promise<Room> => {
   if (!room) {
     throw new Error('Room not found');
   }
-  
+
   return room;
 };
 

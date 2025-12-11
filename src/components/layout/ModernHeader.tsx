@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, User, LogOut, Settings, Grid, LogIn } from 'lucide-react';
+import { Search, User, LogOut, Settings, Grid, LogIn, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -39,8 +39,8 @@ const ModernHeader: React.FC = () => {
 
         {/* Navigation */}
         <nav className="hidden md:flex items-center space-x-6">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             className="text-muted-foreground hover:text-foreground"
             onClick={handleShowAllRooms}
           >
@@ -63,7 +63,7 @@ const ModernHeader: React.FC = () => {
         {/* Right Side */}
         <div className="flex items-center space-x-4">
           <ThemeToggle />
-          
+
           {/* Authentication Section */}
           {isAuthenticated ? (
             /* User Menu for authenticated users */
@@ -90,6 +90,10 @@ const ModernHeader: React.FC = () => {
                   <User className="mr-2 h-4 w-4" />
                   Profile
                 </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer" onClick={() => navigate(user?.role === 'admin' ? '/admin-dashboard' : '/owner-dashboard')}>
+                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  Dashboard
+                </DropdownMenuItem>
                 <DropdownMenuItem className="cursor-pointer">
                   <Settings className="mr-2 h-4 w-4" />
                   Settings
@@ -103,7 +107,7 @@ const ModernHeader: React.FC = () => {
             </DropdownMenu>
           ) : (
             /* Login button for unauthenticated users */
-            <Button 
+            <Button
               onClick={handleLogin}
               className="bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white border-0"
             >

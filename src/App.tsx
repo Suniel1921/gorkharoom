@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "./components/theme/ThemeProvider";
 import LoginForm from "./components/auth/LoginForm";
 import HomePage from "./pages/HomePage";
-import ModernSearcherDashboard from "./pages/ModernSearcherDashboard";
 import OwnerDashboard from "./pages/OwnerDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import AllRoomsPage from "./pages/AllRoomsPage";
@@ -16,7 +15,8 @@ import NotFound from "./pages/NotFound";
 
 // 1. Import from the Zustand store and useEffect from React
 import { useEffect } from "react";
-import { useAuthStore } from "./store/authStore"; 
+import { useAuthStore } from "./store/authStore";
+import RegisterForm from "./components/auth/RegisterForm";
 
 const queryClient = new QueryClient();
 
@@ -43,86 +43,72 @@ const AppRoutes = () => {
     <Routes>
       {/* Home page shows hero section and featured rooms */}
       <Route path="/" element={<HomePage />} />
-      
+
       {/* Login page */}
       <Route path="/login" element={<LoginForm />} />
-      
+      <Route path="/register" element={<RegisterForm />} />
+
       {/* Searcher Dashboard Routes */}
-      <Route 
-        path="/searcher" 
-        element={
-          <ProtectedRoute requiredRole="searcher">
-            <ModernSearcherDashboard />
-          </ProtectedRoute>
-        } 
-      />
-      <Route 
-        path="/searcher-dashboard" 
-        element={
-          <ProtectedRoute requiredRole="searcher">
-            <ModernSearcherDashboard />
-          </ProtectedRoute>
-        } 
-      />
-      
+
+
       {/* Owner Dashboard Routes */}
-      <Route 
-        path="/owner" 
+      <Route
+        path="/owner"
         element={
           <ProtectedRoute requiredRole="owner">
             <OwnerDashboard />
           </ProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/owner-dashboard" 
+      <Route
+        path="/owner-dashboard"
         element={
           <ProtectedRoute requiredRole="owner">
             <OwnerDashboard />
           </ProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/owner-dashboard/analytics" 
+      <Route
+        path="/owner-dashboard/analytics"
         element={
           <ProtectedRoute requiredRole="owner">
             <OwnerDashboard />
           </ProtectedRoute>
-        } 
+        }
       />
-      
+
       {/* Admin Dashboard Routes */}
-      <Route 
-        path="/admin" 
+      <Route
+        path="/admin"
         element={
           <ProtectedRoute requiredRole="admin">
             <AdminDashboard />
           </ProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/admin-dashboard" 
+      <Route
+        path="/admin-dashboard"
         element={
           <ProtectedRoute requiredRole="admin">
             <AdminDashboard />
           </ProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/admin-dashboard/users" 
+      <Route
+        path="/admin-dashboard/users"
         element={
           <ProtectedRoute requiredRole="admin">
             <AdminDashboard />
           </ProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/admin-dashboard/analytics" 
+      <Route
+        path="/admin-dashboard/analytics"
         element={
           <ProtectedRoute requiredRole="admin">
             <AdminDashboard />
           </ProtectedRoute>
-        } 
+        }
       />
 
       {/* Public Routes */}
@@ -130,7 +116,7 @@ const AppRoutes = () => {
       <Route path="/room-detailed/:roomId" element={<RoomDetailedPage />} />
       <Route path="/settings" element={<div className="p-8"><h1 className="text-2xl">Settings Page</h1></div>} />
       <Route path="/help" element={<div className="p-8"><h1 className="text-2xl">Help & Support</h1></div>} />
-      
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

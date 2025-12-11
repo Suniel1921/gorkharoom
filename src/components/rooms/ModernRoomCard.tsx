@@ -1,4 +1,4 @@
-
+// frontend/src/components/rooms/ModernRoomCard.tsx
 import React from 'react';
 import { MapPin, User, Wifi, Car, Heart, Share, Eye } from 'lucide-react';
 import { Room } from '../../types/room';
@@ -11,13 +11,19 @@ interface ModernRoomCardProps {
   onView?: (room: Room) => void;
   onEdit?: (room: Room) => void;
   userRole?: 'searcher' | 'owner' | 'admin';
+  showStatus?: boolean;
+  onApprove?: (roomId: string) => void;
+  onReject?: (roomId: string) => void;
 }
 
 const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
   room,
   onView,
   onEdit,
-  userRole = 'searcher'
+  userRole = 'searcher',
+  showStatus = false,
+  onApprove,
+  onReject,
 }) => {
   const getRoomTypeLabel = (type: string) => {
     return type.charAt(0).toUpperCase() + type.slice(1) + ' Room';
@@ -27,15 +33,25 @@ const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
     <Card className="group overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-black/20 transition-all duration-500 hover:-translate-y-1">
       {/* Image Container */}
       <div className="relative aspect-[4/3] overflow-hidden">
-        <img
-          src={room.images[0]}
-          alt={room.title}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-        />
-        
+        {room.images && room.images.length > 0 && room.images[0]?.url ? (
+          <img
+            src={room.images[0].url}
+            alt={room.title}
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+            onError={(e) => {
+              console.error('Image failed to load:', room.images[0].url);
+              e.currentTarget.src = 'https://via.placeholder.com/800x600?text=No+Image';
+            }}
+          />
+        ) : (
+          <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+            <span className="text-gray-500">No Image Available</span>
+          </div>
+        )}
+
         {/* Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-        
+
         {/* Action Buttons */}
         <div className="absolute top-3 right-3 flex flex-col space-y-2 opacity-0 group-hover:opacity-100 transition-all duration-300">
           <Button size="icon" variant="outline" className="h-8 w-8 bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20">
@@ -67,7 +83,7 @@ const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
           <h3 className="font-semibold text-xl text-foreground line-clamp-2 group-hover:text-rose-500 transition-colors">
             {room.title}
           </h3>
-          
+
           <div className="flex items-center text-muted-foreground">
             <MapPin className="h-4 w-4 mr-1 flex-shrink-0" />
             <span className="text-sm">{room.location.area}, {room.location.city}</span>
@@ -86,7 +102,7 @@ const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
               </div>
             )}
           </div>
-          
+
           <div className="flex items-center space-x-1 text-muted-foreground">
             <Eye className="h-4 w-4" />
             <span className="text-xs">245 views</span>
@@ -115,8 +131,8 @@ const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
         {/* Action Buttons */}
         <div className="pt-2">
           {userRole === 'searcher' && (
-            <Button 
-              onClick={() => onView?.(room)} 
+            <Button
+              onClick={() => onView?.(room)}
               className="w-full bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white border-0"
             >
               View Details
@@ -128,9 +144,37 @@ const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
               <Button onClick={() => onView?.(room)} variant="outline" className="flex-1">
                 View
               </Button>
-              <Button onClick={() => onEdit?.(room)} className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white border-0">
+              <Button
+                onClick={() => onEdit?.(room)}
+                className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white border-0"
+              >
                 Edit
               </Button>
+            </div>
+          )}
+
+          {userRole === 'admin' && (
+            <div className="flex space-x-2">
+              <Button onClick={() => onView?.(room)} variant="outline" className="flex-1">
+                View
+              </Button>
+              {room.status === 'pending' && (
+                <>
+                  <Button
+                    onClick={() => onApprove?.(room.id)}
+                    className="flex-1 bg-green-600 hover:bg-green-700 text-white border-0"
+                  >
+                    Approve
+                  </Button>
+                  <Button
+                    onClick={() => onReject?.(room.id)}
+                    variant="destructive"
+                    className="flex-1"
+                  >
+                    Reject
+                  </Button>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -140,3 +184,8 @@ const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
 };
 
 export default ModernRoomCard;
+
+
+
+
+

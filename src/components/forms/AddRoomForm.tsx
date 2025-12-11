@@ -1,11 +1,11 @@
-
+// frontend/src/components/forms/AddRoomForm.tsx
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Upload, X, Plus } from 'lucide-react';
+import { ArrowLeft, X, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -43,13 +43,14 @@ type RoomFormData = z.infer<typeof roomSchema>;
 
 interface AddRoomFormProps {
   onClose: () => void;
-  onSubmit: (data: RoomFormData & { images: string[] }) => void;
+  onSubmit: (data: RoomFormData & { imageFiles: File[] }) => Promise<void>; // Updated to return Promise
 }
 
 const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [selectedProfessions, setSelectedProfessions] = useState<string[]>([]);
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [customProfession, setCustomProfession] = useState('');
 
   const form = useForm<RoomFormData>({
@@ -99,26 +100,26 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
     }
   };
 
-  const handleImageUpload = () => {
-    // Mock image upload - in real app, this would handle file upload
-    const mockImages = [
-      'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop',
-      'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop',
-      'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop',
-    ];
-    setUploadedImages(mockImages);
-    toast({
-      title: "Images uploaded successfully",
-      description: "Your room images have been uploaded.",
-    });
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      const previews = files.map(file => URL.createObjectURL(file));
+      setUploadedImages(previews);
+      setImageFiles(files);
+      toast({
+        title: "Images selected",
+        description: `${files.length} images ready for upload.`,
+      });
+    }
   };
 
   const removeImage = (index: number) => {
     setUploadedImages(prev => prev.filter((_, i) => i !== index));
+    setImageFiles(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleFormSubmit = (data: RoomFormData) => {
-    if (uploadedImages.length === 0) {
+  const handleFormSubmit = async (data: RoomFormData) => {
+    if (imageFiles.length === 0) {
       toast({
         title: "Images required",
         description: "Please upload at least one image of your room.",
@@ -127,12 +128,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
       return;
     }
 
-    onSubmit({ ...data, images: uploadedImages });
-    toast({
-      title: "Room posted successfully!",
-      description: "Your room listing has been submitted for review.",
-    });
-    onClose();
+    await onSubmit({ ...data, imageFiles }); // Wait for submission to complete
   };
 
   return (
@@ -314,7 +310,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                 <CardTitle className="text-lg">Features & Amenities</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Basic Features */}
                 <div className="space-y-4">
                   <h4 className="font-medium">Basic Features</h4>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -330,7 +325,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                         </FormItem>
                       )}
                     />
-
                     <FormField
                       control={form.control}
                       name="parking"
@@ -343,7 +337,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                         </FormItem>
                       )}
                     />
-
                     <FormField
                       control={form.control}
                       name="wifi"
@@ -356,7 +349,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                         </FormItem>
                       )}
                     />
-
                     <FormField
                       control={form.control}
                       name="kitchen"
@@ -371,8 +363,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     />
                   </div>
                 </div>
-
-                {/* Washroom */}
                 <div className="space-y-2">
                   <FormField
                     control={form.control}
@@ -397,8 +387,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     )}
                   />
                 </div>
-
-                {/* Additional Amenities */}
                 <div className="space-y-3">
                   <h4 className="font-medium">Additional Amenities</h4>
                   <div className="flex flex-wrap gap-2">
@@ -445,7 +433,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     </FormItem>
                   )}
                 />
-
                 <div className="space-y-3">
                   <Label>Preferred Professions</Label>
                   <div className="flex flex-wrap gap-2">
@@ -472,7 +459,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     </Button>
                   </div>
                 </div>
-
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
@@ -486,7 +472,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                       </FormItem>
                     )}
                   />
-
                   <FormField
                     control={form.control}
                     name="petsAllowed"
@@ -523,7 +508,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                       </FormItem>
                     )}
                   />
-
                   <FormField
                     control={form.control}
                     name="minStay"
@@ -543,7 +527,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     )}
                   />
                 </div>
-
                 <FormField
                   control={form.control}
                   name="ownerPhone"
@@ -567,17 +550,20 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <Button type="button" variant="outline" onClick={handleImageUpload} className="w-full">
-                    <Upload className="h-4 w-4 mr-2" />
-                    Upload Images
-                  </Button>
-                  
+                  <Label htmlFor="image-upload">Upload Images (up to 10)</Label>
+                  <Input
+                    id="image-upload"
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={handleImageChange}
+                  />
                   {uploadedImages.length > 0 && (
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                      {uploadedImages.map((image, index) => (
+                      {uploadedImages.map((preview, index) => (
                         <div key={index} className="relative">
                           <img
-                            src={image}
+                            src={preview}
                             alt={`Room ${index + 1}`}
                             className="w-full h-32 object-cover rounded-lg"
                           />
@@ -598,7 +584,6 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
               </CardContent>
             </Card>
 
-            {/* Submit Buttons */}
             <div className="flex space-x-4 pt-6">
               <Button type="button" variant="outline" onClick={onClose} className="flex-1">
                 Cancel
@@ -615,3 +600,8 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
 };
 
 export default AddRoomForm;
+
+
+
+
+

@@ -1,82 +1,154 @@
 // src/store/authStore.ts
 
 import { create } from 'zustand';
-import { User, AuthState, LoginCredentials, DUMMY_CREDENTIALS, DUMMY_USERS } from '../types/auth';
+// Correctly import all necessary types, including the new RegisterCredentials
+import { User, AuthState, LoginCredentials, RegisterCredentials } from '../types/auth';
 
-// Define the store's interface, including state and actions
+// Correctly define the API base URL for authentication endpoints.
+// For production, you would use an environment variable like import.meta.env.VITE_API_URL
+const API_BASE_URL = 'http://localhost:3000/api/auth'; 
+
 interface AuthStore extends AuthState {
-  checkAuth: () => void;
-  login: (credentials: LoginCredentials) => Promise<boolean>;
-  logout: () => void;
+  register: (credentials: RegisterCredentials) => Promise<{ success: boolean; message?: string }>;
+  login: (credentials: LoginCredentials) => Promise<{ success: boolean; message?: string }>;
+  logout: () => Promise<void>;
+  checkAuth: () => Promise<void>;
 }
 
-// Create the store
-export const useAuthStore = create<AuthStore>((set) => ({
+// Helper function to determine the redirect path based on user role
+const getRedirectPath = (role: User['role']) => {
+  switch (role) {
+    case 'admin':
+      return '/admin-dashboard';
+    case 'owner':
+      return '/owner-dashboard';
+    case 'searcher':
+    default:
+      return '/';
+  }
+};
+
+export const useAuthStore = create<AuthStore>((set, get) => ({
   // --- STATE ---
   user: null,
   isAuthenticated: false,
-  // Start with isLoading: true to show a loader on initial app load
-  // while we check for a stored session.
-  isLoading: true,
+  isLoading: true, // Start true to handle initial auth check
 
   // --- ACTIONS ---
 
   /**
-   * Checks for a user session in localStorage.
-   * This replaces the initial useEffect in the AuthProvider.
+   * Registers a new user, logs them in, and redirects.
    */
-  checkAuth: () => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        const user: User = JSON.parse(storedUser);
-        set({ user, isAuthenticated: true, isLoading: false });
-      } catch (error) {
-        // Handle potential JSON parsing errors
-        localStorage.removeItem('user');
-        set({ user: null, isAuthenticated: false, isLoading: false });
-      }
-    } else {
-      // No user found, just finish loading
-      set({ isLoading: false });
-    }
-  },
-
-  /**
-   * Logs the user in with the provided credentials.
-   */
-  login: async (credentials: LoginCredentials): Promise<boolean> => {
-    // Set loading state to true immediately
+  register: async (credentials: RegisterCredentials) => {
     set({ isLoading: true });
+    try {
+      const response = await fetch(`${API_BASE_URL}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credentials),
+        credentials: 'include',
+      });
 
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
+      const data = await response.json();
 
-    // Check dummy credentials
-    const user = DUMMY_USERS.find(u => u.email === credentials.email);
-    const validCredentials = Object.values(DUMMY_CREDENTIALS).find(
-      cred => cred.email === credentials.email && cred.password === credentials.password
-    );
+      if (!response.ok) {
+        throw new Error(data.message || 'Registration failed');
+      }
 
-    if (user && validCredentials) {
+      const user: User = data;
       localStorage.setItem('user', JSON.stringify(user));
       set({ user, isAuthenticated: true, isLoading: false });
-      // Redirect to home page after login
-      window.location.href = '/';
-      return true;
-    } else {
-      set({ user: null, isAuthenticated: false, isLoading: false });
-      return false;
+      
+      window.location.href = getRedirectPath(user.role);
+      return { success: true };
+
+    } catch (error: any) {
+      set({ isLoading: false });
+      return { success: false, message: error.message };
     }
   },
 
   /**
-   * Logs the user out, clearing the session.
+   * Logs the user in by calling the backend API.
    */
-  logout: () => {
-    localStorage.removeItem('user');
-    set({ user: null, isAuthenticated: false, isLoading: false });
-    // Redirect to home page after logout
-    window.location.href = '/';
+  login: async (credentials: LoginCredentials) => {
+    set({ isLoading: true });
+    try {
+      const response = await fetch(`${API_BASE_URL}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credentials),
+        credentials: 'include',
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Login failed');
+      }
+      
+      const user: User = data;
+      localStorage.setItem('user', JSON.stringify(user));
+      set({ user, isAuthenticated: true, isLoading: false });
+
+      window.location.href = getRedirectPath(user.role);
+      return { success: true };
+
+    } catch (error: any) {
+      set({ isLoading: false });
+      return { success: false, message: error.message };
+    }
+  },
+
+  /**
+   * Logs the user out by clearing the cookie on the backend.
+   */
+  logout: async () => {
+    try {
+      await fetch(`${API_BASE_URL}/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Logout failed:', error);
+    } finally {
+      localStorage.removeItem('user');
+      set({ user: null, isAuthenticated: false, isLoading: false });
+      window.location.href = '/';
+    }
+  },
+
+  /**
+   * Checks if a user session is active by verifying the cookie with the backend.
+   */
+  checkAuth: async () => {
+    if (get().isAuthenticated) {
+      set({ isLoading: false });
+      return;
+    }
+    
+    try {
+      const response = await fetch(`${API_BASE_URL}/check-auth`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        throw new Error('No active session');
+      }
+
+      const user: User = await response.json();
+      localStorage.setItem('user', JSON.stringify(user));
+      set({ user, isAuthenticated: true, isLoading: false });
+
+    } catch (error) {
+      localStorage.removeItem('user');
+      set({ user: null, isAuthenticated: false, isLoading: false });
+    }
   },
 }));
+
+
+
+
+

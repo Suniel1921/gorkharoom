@@ -16,9 +16,9 @@ export const DUMMY_ROOMS: Room[] = [
     roomType: 'single',
     amenities: ['WiFi', 'Parking', 'Kitchen Access', 'Security', 'Water Tank'],
     images: [
-      'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop',
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop',
-      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop'
+      { url: 'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop', public_id: '1' },
+      { url: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop', public_id: '2' },
+      { url: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop', public_id: '3' }
     ],
     ownerId: '2',
     ownerName: 'Rajesh Thapa',
@@ -59,9 +59,9 @@ export const DUMMY_ROOMS: Room[] = [
     roomType: 'double',
     amenities: ['WiFi', 'Parking', 'Kitchen Access', 'Laundry', 'Security', 'Backup Power'],
     images: [
-      'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop',
-      'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800&h=600&fit=crop',
-      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&h=600&fit=crop'
+      { url: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop', public_id: '4' },
+      { url: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800&h=600&fit=crop', public_id: '5' },
+      { url: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&h=600&fit=crop', public_id: '6' }
     ],
     ownerId: '2',
     ownerName: 'Rajesh Thapa',
@@ -102,9 +102,9 @@ export const DUMMY_ROOMS: Room[] = [
     roomType: 'studio',
     amenities: ['WiFi', 'Parking', 'Kitchen Access', 'Laundry', 'Security', 'Water Tank', 'Garden/Terrace'],
     images: [
-      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop',
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop',
-      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop'
+      { url: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop', public_id: '7' },
+      { url: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop', public_id: '8' },
+      { url: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop', public_id: '9' }
     ],
     ownerId: '2',
     ownerName: 'Rajesh Thapa',
@@ -145,8 +145,8 @@ export const DUMMY_ROOMS: Room[] = [
     roomType: 'shared',
     amenities: ['WiFi', 'Kitchen Access', 'Security', 'Study Table'],
     images: [
-      'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=800&h=600&fit=crop',
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop'
+      { url: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=800&h=600&fit=crop', public_id: '10' },
+      { url: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop', public_id: '11' }
     ],
     ownerId: '2',
     ownerName: 'Rajesh Thapa',

@@ -19,7 +19,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
   const getRoomTypeLabel = (type: string) => {
     const typeLabels = {
       single: 'Single Room',
-      double: 'Double Room', 
+      double: 'Double Room',
       shared: 'Shared Room',
       studio: 'Studio Apartment',
       apartment: 'Full Apartment'
@@ -54,7 +54,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
               <ArrowLeft className="h-4 w-4" />
               <span>Back to listings</span>
             </Button>
-            
+
             <div className="flex items-center space-x-2">
               <Button variant="outline" size="icon">
                 <Share className="h-4 w-4" />
@@ -73,7 +73,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
           {/* Main Image */}
           <div className="lg:col-span-2 relative overflow-hidden rounded-xl">
             <img
-              src={room.images[currentImageIndex]}
+              src={room.images[currentImageIndex]?.url}
               alt={room.title}
               className="w-full h-full object-cover"
             />
@@ -81,7 +81,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
               {currentImageIndex + 1} / {room.images.length}
             </div>
           </div>
-          
+
           {/* Thumbnail Grid */}
           <div className="grid grid-cols-2 gap-4">
             {room.images.slice(1, 5).map((image, index) => (
@@ -91,7 +91,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                 onClick={() => setCurrentImageIndex(index + 1)}
               >
                 <img
-                  src={image}
+                  src={image.url}
                   alt={`Room ${index + 2}`}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                 />
@@ -151,7 +151,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                   </div>
 
                   <p className="text-muted-foreground leading-relaxed">{room.description}</p>
-                  
+
                   {/* Property Details */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
                     <div className="text-center p-3 bg-muted/50 rounded-lg">
@@ -183,7 +183,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
             <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
               <CardContent className="p-6">
                 <h3 className="text-xl font-semibold mb-4">Features & Amenities</h3>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Room Features */}
                   <div>
@@ -256,7 +256,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
             <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
               <CardContent className="p-6">
                 <h3 className="text-xl font-semibold mb-4">Tenant Preferences & House Rules</h3>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-3">
                     <h4 className="font-medium text-muted-foreground">Preferences</h4>
@@ -271,7 +271,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                       </div>
                     </div>
                   </div>
-                  
+
                   <div className="space-y-3">
                     <h4 className="font-medium text-muted-foreground">House Rules</h4>
                     <div className="space-y-2">
@@ -348,7 +348,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
             <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
               <CardContent className="p-6">
                 <h3 className="text-lg font-semibold mb-4">Owner Information</h3>
-                
+
                 <div className="flex items-center space-x-3 mb-4">
                   <div className="h-12 w-12 bg-gradient-to-br from-rose-500 to-orange-500 rounded-full flex items-center justify-center text-white font-bold">
                     {room.ownerName.charAt(0).toUpperCase()}

@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { Users, Home, Clock, CheckCircle, XCircle, AlertTriangle, TrendingUp, Shield, Activity, Settings, HelpCircle, LogOut, Database, BarChart3, Bell, Search } from 'lucide-react';
 import { DUMMY_ROOMS } from '../data/dummyRooms';
-import { DUMMY_USERS } from '../types/auth';
 import { Room } from '../types/room';
-import RoomCard from '../components/rooms/RoomCard';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
@@ -11,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
 import { useAuthStore } from '../store/authStore'; // Changed from useAuth
 import { useToast } from '../hooks/use-toast';
+import ModernRoomCard from '@/components/rooms/ModernRoomCard';
 
 const AdminDashboard: React.FC = () => {
   const { user, logout } = useAuthStore(); // Changed from useAuth()
@@ -27,23 +26,23 @@ const AdminDashboard: React.FC = () => {
   };
 
   const userStats = {
-    total: DUMMY_USERS.length,
-    searchers: DUMMY_USERS.filter(user => user.role === 'searcher').length,
-    owners: DUMMY_USERS.filter(user => user.role === 'owner').length,
-    admins: DUMMY_USERS.filter(user => user.role === 'admin').length,
+    total: 150,
+    searchers: 120,
+    owners: 25,
+    admins: 5,
   };
 
-  const filteredRooms = selectedTab === 'all' 
-    ? rooms 
+  const filteredRooms = selectedTab === 'all'
+    ? rooms
     : rooms.filter(room => room.status === selectedTab);
 
   const handleApproveRoom = (roomId: string) => {
-    setRooms(prev => prev.map(room => 
-      room.id === roomId 
+    setRooms(prev => prev.map(room =>
+      room.id === roomId
         ? { ...room, status: 'approved' as const, updatedAt: new Date().toISOString() }
         : room
     ));
-    
+
     toast({
       title: "Room Approved ✅",
       description: "The room listing has been approved and is now live on the platform.",
@@ -51,12 +50,12 @@ const AdminDashboard: React.FC = () => {
   };
 
   const handleRejectRoom = (roomId: string) => {
-    setRooms(prev => prev.map(room => 
-      room.id === roomId 
+    setRooms(prev => prev.map(room =>
+      room.id === roomId
         ? { ...room, status: 'rejected' as const, updatedAt: new Date().toISOString() }
         : room
     ));
-    
+
     toast({
       title: "Room Rejected ❌",
       description: "The room listing has been rejected. The owner will be notified.",
@@ -101,9 +100,9 @@ const AdminDashboard: React.FC = () => {
             {/* Center: Search */}
             <div className="hidden md:flex items-center space-x-2 bg-gray-100/50 rounded-2xl px-4 py-2 min-w-96">
               <Search className="h-4 w-4 text-gray-400" />
-              <input 
-                type="text" 
-                placeholder="Search properties, users..." 
+              <input
+                type="text"
+                placeholder="Search properties, users..."
                 className="bg-transparent border-none outline-none text-sm flex-1"
               />
             </div>
@@ -118,7 +117,7 @@ const AdminDashboard: React.FC = () => {
                   </Badge>
                 )}
               </Button>
-              
+
               <Button variant="ghost" size="sm">
                 <Settings className="h-4 w-4" />
               </Button>
@@ -130,10 +129,10 @@ const AdminDashboard: React.FC = () => {
                     {user?.name?.split(' ').map(n => n[0]).join('').toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
+
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={logout}
                   className="text-gray-600 hover:text-red-600"
                 >
@@ -155,24 +154,22 @@ const AdminDashboard: React.FC = () => {
                 variant={selectedTab === item.id ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setSelectedTab(item.id)}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-xl transition-all duration-200 whitespace-nowrap ${
-                  selectedTab === item.id 
-                    ? `bg-gradient-to-r ${
-                        item.color === 'amber' ? 'from-amber-500 to-orange-500' :
-                        item.color === 'green' ? 'from-green-500 to-emerald-500' :
+                className={`flex items-center space-x-2 px-4 py-2 rounded-xl transition-all duration-200 whitespace-nowrap ${selectedTab === item.id
+                    ? `bg-gradient-to-r ${item.color === 'amber' ? 'from-amber-500 to-orange-500' :
+                      item.color === 'green' ? 'from-green-500 to-emerald-500' :
                         item.color === 'red' ? 'from-red-500 to-rose-500' :
-                        item.color === 'blue' ? 'from-blue-500 to-cyan-500' :
-                        item.color === 'purple' ? 'from-purple-500 to-violet-500' :
-                        'from-indigo-500 to-purple-500'
-                      } text-white shadow-lg hover:shadow-xl transform hover:scale-105`
+                          item.color === 'blue' ? 'from-blue-500 to-cyan-500' :
+                            item.color === 'purple' ? 'from-purple-500 to-violet-500' :
+                              'from-indigo-500 to-purple-500'
+                    } text-white shadow-lg hover:shadow-xl transform hover:scale-105`
                     : 'hover:bg-gray-100/80'
-                }`}
+                  }`}
               >
                 <item.icon className="h-4 w-4" />
                 <span className="font-medium">{item.label}</span>
                 {item.count !== null && item.count > 0 && (
-                  <Badge 
-                    variant="secondary" 
+                  <Badge
+                    variant="secondary"
                     className={`${selectedTab === item.id ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-700'} text-xs px-2 py-0.5`}
                   >
                     {item.count}
@@ -202,7 +199,7 @@ const AdminDashboard: React.FC = () => {
                     Quick action needed to keep the platform updated and owners satisfied.
                   </p>
                 </div>
-                <Button 
+                <Button
                   onClick={() => setSelectedTab('pending')}
                   className="bg-amber-600 hover:bg-amber-700 text-white shadow-lg transform hover:scale-105 transition-all"
                 >
@@ -278,7 +275,7 @@ const AdminDashboard: React.FC = () => {
                   </div>
                   <TrendingUp className="h-8 w-8 text-blue-600" />
                 </div>
-                
+
                 <div className="flex items-center justify-between p-4 bg-green-50 rounded-xl">
                   <div>
                     <p className="font-medium text-green-900">Approval Rate</p>
@@ -308,7 +305,7 @@ const AdminDashboard: React.FC = () => {
                   </div>
                   <span className="text-2xl font-bold text-green-700">{userStats.searchers}</span>
                 </div>
-                
+
                 <div className="flex items-center justify-between p-4 bg-blue-50 rounded-xl">
                   <div className="flex items-center space-x-3">
                     <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
@@ -316,7 +313,7 @@ const AdminDashboard: React.FC = () => {
                   </div>
                   <span className="text-2xl font-bold text-blue-700">{userStats.owners}</span>
                 </div>
-                
+
                 <div className="flex items-center justify-between p-4 bg-purple-50 rounded-xl">
                   <div className="flex items-center space-x-3">
                     <div className="w-4 h-4 bg-purple-500 rounded-full"></div>
@@ -375,7 +372,7 @@ const AdminDashboard: React.FC = () => {
                 {filteredRooms.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {filteredRooms.map(room => (
-                      <RoomCard
+                      <ModernRoomCard
                         key={room.id}
                         room={room}
                         showStatus={true}
@@ -395,7 +392,7 @@ const AdminDashboard: React.FC = () => {
                       No {selectedTab} listings
                     </h3>
                     <p className="text-gray-600">
-                      {selectedTab === 'pending' 
+                      {selectedTab === 'pending'
                         ? 'All room listings have been reviewed. Great job!'
                         : `No ${selectedTab} listings found.`
                       }
@@ -412,3 +409,6 @@ const AdminDashboard: React.FC = () => {
 };
 
 export default AdminDashboard;
+
+
+

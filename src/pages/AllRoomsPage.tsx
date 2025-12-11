@@ -13,7 +13,7 @@ import { useAuthStore } from '../store/authStore';
 const fetchAllRooms = async (): Promise<Room[]> => {
   // Simulated API call
   await new Promise(resolve => setTimeout(resolve, 1000));
-  
+
   return [
     {
       id: '1',
@@ -29,11 +29,11 @@ const fetchAllRooms = async (): Promise<Room[]> => {
       roomType: 'studio',
       amenities: ['WiFi', 'Parking', 'Kitchen Access', 'Laundry', 'Security'],
       images: [
-        'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop', public_id: 'ar1' },
+        { url: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop', public_id: 'ar2' },
+        { url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop', public_id: 'ar3' },
+        { url: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop', public_id: 'ar4' },
+        { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop', public_id: 'ar5' }
       ],
       ownerId: '2',
       ownerName: 'Rajesh Thapa',
@@ -74,9 +74,9 @@ const fetchAllRooms = async (): Promise<Room[]> => {
       roomType: 'single',
       amenities: ['WiFi', 'Water Tank', 'Backup Power', 'Security'],
       images: [
-        'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=800&h=600&fit=crop', public_id: 'ar6' },
+        { url: 'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop', public_id: 'ar7' },
+        { url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop', public_id: 'ar8' }
       ],
       ownerId: '3',
       ownerName: 'Sunita Magar',
@@ -117,9 +117,9 @@ const fetchAllRooms = async (): Promise<Room[]> => {
       roomType: 'double',
       amenities: ['WiFi', 'Kitchen Access', 'Study Table', 'Wardrobe'],
       images: [
-        'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=600&fit=crop', public_id: 'ar9' },
+        { url: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop', public_id: 'ar10' },
+        { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop', public_id: 'ar11' }
       ],
       ownerId: '4',
       ownerName: 'Krishna Shrestha',
@@ -160,9 +160,9 @@ const fetchAllRooms = async (): Promise<Room[]> => {
       roomType: 'apartment',
       amenities: ['WiFi', 'Parking', 'Kitchen Access', 'Laundry', 'Security', 'Balcony'],
       images: [
-        'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop',
-        'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop'
+        { url: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=800&h=600&fit=crop', public_id: 'ar12' },
+        { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=600&fit=crop', public_id: 'ar13' },
+        { url: 'https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=800&h=600&fit=crop', public_id: 'ar14' }
       ],
       ownerId: '5',
       ownerName: 'Pemba Sherpa',
@@ -222,21 +222,21 @@ const AllRoomsPage: React.FC = () => {
       if (filters.maxPrice && room.price > filters.maxPrice) return false;
 
       // Location filter - only filter if location is defined and not the default value
-      if (filters.location && 
-          !room.location.area.toLowerCase().includes(filters.location.toLowerCase()) &&
-          !room.location.city.toLowerCase().includes(filters.location.toLowerCase())) {
+      if (filters.location &&
+        !room.location.area.toLowerCase().includes(filters.location.toLowerCase()) &&
+        !room.location.city.toLowerCase().includes(filters.location.toLowerCase())) {
         return false;
       }
 
       // Room type filter
-      if (filters.roomType && filters.roomType.length > 0 && 
-          !filters.roomType.includes(room.roomType)) {
+      if (filters.roomType && filters.roomType.length > 0 &&
+        !filters.roomType.includes(room.roomType)) {
         return false;
       }
 
       // Amenities filter
       if (filters.amenities && filters.amenities.length > 0) {
-        const hasAllAmenities = filters.amenities.every(amenity => 
+        const hasAllAmenities = filters.amenities.every(amenity =>
           room.amenities.includes(amenity)
         );
         if (!hasAllAmenities) return false;
@@ -252,8 +252,8 @@ const AllRoomsPage: React.FC = () => {
       if (filters.washroom && room.features.washroom !== filters.washroom) return false;
 
       // Gender preference filter - only filter if gender is defined
-      if (filters.gender && room.preferences.gender !== 'any' && 
-          room.preferences.gender !== filters.gender) return false;
+      if (filters.gender && room.preferences.gender !== 'any' &&
+        room.preferences.gender !== filters.gender) return false;
 
       // Availability filter
       if (filters.availableFrom) {
@@ -296,15 +296,15 @@ const AllRoomsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       <ModernHeader />
-      
+
       <div className="container mx-auto px-4 py-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-4">
             {/* Only show back button if user is authenticated and came from another page */}
             {isAuthenticated && window.history.length > 1 && (
-              <Button 
-                variant="ghost" 
+              <Button
+                variant="ghost"
                 onClick={handleBackToDashboard}
                 className="text-muted-foreground hover:text-foreground"
               >
@@ -319,9 +319,9 @@ const AllRoomsPage: React.FC = () => {
               </p>
             </div>
           </div>
-          
-          <Button 
-            variant="outline" 
+
+          <Button
+            variant="outline"
             onClick={() => setShowFilters(!showFilters)}
             className="md:hidden"
           >
@@ -363,8 +363,8 @@ const AllRoomsPage: React.FC = () => {
                 <p className="text-muted-foreground mb-4">
                   Try adjusting your filters to see more results.
                 </p>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={() => setFilters({})}
                 >
                   Clear Filters

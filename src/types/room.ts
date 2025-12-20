@@ -8,6 +8,8 @@ export interface Room {
     area: string;
     city: string;
     address: string;
+    landmarks?: string[];
+    googleMapsLink?: string;
     coordinates?: { lat: number; lng: number };
   };
   roomType: 'single' | 'double' | 'shared' | 'studio' | 'apartment';
@@ -17,6 +19,7 @@ export interface Room {
   ownerName: string;
   ownerPhone: string;
   status: 'pending' | 'approved' | 'rejected';
+  rejectionReason?: string;
   createdAt: string;
   updatedAt: string;
   availability: {
@@ -37,6 +40,9 @@ export interface Room {
     smokingAllowed: boolean;
     petsAllowed: boolean;
   };
+  views: number;
+  rating: number;
+  reviewsCount: number;
 }
 
 export interface SearchFilters {

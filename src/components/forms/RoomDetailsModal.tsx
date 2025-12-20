@@ -20,7 +20,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[800px] bg-gradient-to-br from-white to-gray-50 p-0 rounded-xl overflow-hidden shadow-2xl">
         <ScrollArea className="max-h-[80vh]">
-          <DialogHeader className="p-6 bg-gradient-to-r from-rose-500 to-orange-500 text-white">
+          <DialogHeader className="p-6 bg-gradient-to-r from-[#7172f9] to-[#9b9cfd] text-white">
             <DialogTitle className="text-3xl font-bold">{room.title}</DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-6">
@@ -49,7 +49,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
               {/* Key Info */}
               <div className="space-y-4">
                 <div className="flex items-center space-x-3 text-gray-700">
-                  <MapPin className="h-6 w-6 text-rose-500" />
+                  <MapPin className="h-6 w-6 text-[#7172f9]" />
                   <div>
                     <p className="font-semibold text-sm">Location</p>
                     <p className="text-gray-600">
@@ -58,7 +58,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
                   </div>
                 </div>
                 <div className="flex items-center space-x-3 text-gray-700">
-                  <Bed className="h-6 w-6 text-rose-500" />
+                  <Bed className="h-6 w-6 text-[#7172f9]" />
                   <div>
                     <p className="font-semibold text-sm">Room Type</p>
                     <p className="text-gray-600">
@@ -67,7 +67,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
                   </div>
                 </div>
                 <div className="flex items-center space-x-3 text-gray-700">
-                  <DollarSign className="h-6 w-6 text-rose-500" />
+                  <DollarSign className="h-6 w-6 text-[#7172f9]" />
                   <div>
                     <p className="font-semibold text-sm">Price</p>
                     <p className="text-gray-600">₹{room.price.toLocaleString()} / month</p>
@@ -78,7 +78,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
               {/* Availability */}
               <div className="space-y-4">
                 <div className="flex items-center space-x-3 text-gray-700">
-                  <Calendar className="h-6 w-6 text-rose-500" />
+                  <Calendar className="h-6 w-6 text-[#7172f9]" />
                   <div>
                     <p className="font-semibold text-sm">Available From</p>
                     <p className="text-gray-600">
@@ -87,7 +87,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
                   </div>
                 </div>
                 <div className="flex items-center space-x-3 text-gray-700">
-                  <Clock className="h-6 w-6 text-rose-500" />
+                  <Clock className="h-6 w-6 text-[#7172f9]" />
                   <div>
                     <p className="font-semibold text-sm">Minimum Stay</p>
                     <p className="text-gray-600">{room.availability.minStay} months</p>
@@ -107,22 +107,22 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
               <p className="font-semibold text-lg text-gray-800">Features</p>
               <div className="flex flex-wrap gap-2">
                 {room.features.furnished && (
-                  <Badge className="bg-rose-100 text-rose-700 hover:bg-rose-200">Furnished</Badge>
+                  <Badge className="bg-[#7172f9]/10 text-[#7172f9] hover:bg-[#7172f9]/20">Furnished</Badge>
                 )}
                 {room.features.wifi && (
-                  <Badge className="bg-rose-100 text-rose-700 hover:bg-rose-200">
+                  <Badge className="bg-[#7172f9]/10 text-[#7172f9] hover:bg-[#7172f9]/20">
                     <Wifi className="h-4 w-4 inline mr-1" /> WiFi
                   </Badge>
                 )}
                 {room.features.parking && (
-                  <Badge className="bg-rose-100 text-rose-700 hover:bg-rose-200">
+                  <Badge className="bg-[#7172f9]/10 text-[#7172f9] hover:bg-[#7172f9]/20">
                     <Car className="h-4 w-4 inline mr-1" /> Parking
                   </Badge>
                 )}
                 {room.features.kitchen && (
-                  <Badge className="bg-rose-100 text-rose-700 hover:bg-rose-200">Kitchen</Badge>
+                  <Badge className="bg-[#7172f9]/10 text-[#7172f9] hover:bg-[#7172f9]/20">Kitchen</Badge>
                 )}
-                <Badge className="bg-rose-100 text-rose-700 hover:bg-rose-200">
+                <Badge className="bg-[#7172f9]/10 text-[#7172f9] hover:bg-[#7172f9]/20">
                   {room.features.washroom.charAt(0).toUpperCase() + room.features.washroom.slice(1)} Washroom
                 </Badge>
               </div>
@@ -133,7 +133,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
               <p className="font-semibold text-lg text-gray-800">Preferences</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex items-center space-x-3 text-gray-700">
-                  <User className="h-6 w-6 text-rose-500" />
+                  <User className="h-6 w-6 text-[#7172f9]" />
                   <div>
                     <p className="font-semibold text-sm">Gender</p>
                     <p className="text-gray-600">
@@ -142,14 +142,14 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
                   </div>
                 </div>
                 <div className="flex items-center space-x-3 text-gray-700">
-                  <AlertCircle className="h-6 w-6 text-rose-500" />
+                  <AlertCircle className="h-6 w-6 text-[#7172f9]" />
                   <div>
                     <p className="font-semibold text-sm">Smoking</p>
                     <p className="text-gray-600">{room.preferences.smokingAllowed ? 'Allowed' : 'Not Allowed'}</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-3 text-gray-700">
-                  <PawPrint className="h-6 w-6 text-rose-500" />
+                  <PawPrint className="h-6 w-6 text-[#7172f9]" />
                   <div>
                     <p className="font-semibold text-sm">Pets</p>
                     <p className="text-gray-600">{room.preferences.petsAllowed ? 'Allowed' : 'Not Allowed'}</p>
@@ -157,7 +157,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
                 </div>
                 {room.preferences.profession.length > 0 && (
                   <div className="flex items-center space-x-3 text-gray-700">
-                    <User className="h-6 w-6 text-rose-500" />
+                    <User className="h-6 w-6 text-[#7172f9]" />
                     <div>
                       <p className="font-semibold text-sm">Preferred Professions</p>
                       <p className="text-gray-600">{room.preferences.profession.join(', ')}</p>
@@ -173,7 +173,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
                 <p className="font-semibold text-lg text-gray-800">Amenities</p>
                 <div className="flex flex-wrap gap-2">
                   {room.amenities.map((amenity, index) => (
-                    <Badge key={index} className="bg-orange-100 text-orange-700 hover:bg-orange-200">
+                    <Badge key={index} className="bg-[#7172f9]/10 text-[#7172f9] hover:bg-[#7172f9]/20">
                       {amenity}
                     </Badge>
                   ))}
@@ -185,7 +185,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
             <div className="space-y-2">
               <p className="font-semibold text-lg text-gray-800">Owner Contact</p>
               <div className="flex items-center space-x-3 text-gray-700">
-                <User className="h-6 w-6 text-rose-500" />
+                <User className="h-6 w-6 text-[#7172f9]" />
                 <p className="text-gray-600">Phone: {room.ownerPhone}</p>
               </div>
             </div>
@@ -194,7 +194,7 @@ const RoomDetailsModal: React.FC<RoomDetailsModalProps> = ({ room, isOpen, onClo
             <Button
               onClick={onClose}
               variant="outline"
-              className="border-rose-200 text-rose-600 hover:bg-rose-50"
+              className="border-[#7172f9]/20 text-[#7172f9] hover:bg-[#7172f9]/5"
             >
               Close
             </Button>

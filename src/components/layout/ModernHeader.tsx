@@ -31,8 +31,8 @@ const ModernHeader: React.FC = () => {
       <div className="container flex h-16 items-center justify-between px-4">
         {/* Logo */}
         <div className="flex items-center space-x-2 cursor-pointer" onClick={() => navigate('/')}>
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-rose-500 to-orange-500"></div>
-          <span className="text-xl font-bold bg-gradient-to-r from-rose-500 to-orange-500 bg-clip-text text-transparent">
+          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-[#7172f9] to-[#9b9cfd]"></div>
+          <span className="text-xl font-bold bg-gradient-to-r from-[#7172f9] to-[#9b9cfd] bg-clip-text text-transparent">
             RoomSpace
           </span>
         </div>
@@ -41,21 +41,28 @@ const ModernHeader: React.FC = () => {
         <nav className="hidden md:flex items-center space-x-6">
           <Button
             variant="ghost"
-            className="text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground hover:bg-[#7172f9]/5"
             onClick={handleShowAllRooms}
           >
             <Grid className="w-4 h-4 mr-2" />
             Browse All Rooms
           </Button>
+          <Button
+            variant="ghost"
+            className="text-muted-foreground hover:text-foreground hover:bg-[#7172f9]/5"
+            onClick={() => navigate('/owner-dashboard')}
+          >
+            Host your room
+          </Button>
         </nav>
 
         {/* Search Bar */}
         <div className="flex-1 max-w-md mx-8">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative group">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-[#7172f9] transition-colors" />
             <Input
               placeholder="Search rooms, locations..."
-              className="pl-10 bg-background/50 border-border/50 focus:border-rose-500 transition-colors"
+              className="pl-10 bg-background/50 border-border/50 focus:border-[#7172f9]/50 focus:ring-2 focus:ring-[#7172f9]/20 transition-all duration-300 rounded-full"
             />
           </div>
         </div>
@@ -72,7 +79,7 @@ const ModernHeader: React.FC = () => {
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={user?.avatar} alt={user?.name} />
-                    <AvatarFallback className="bg-gradient-to-br from-rose-500 to-orange-500 text-white">
+                    <AvatarFallback className="bg-gradient-to-br from-[#7172f9] to-[#9b9cfd] text-white">
                       {user?.name?.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -109,7 +116,7 @@ const ModernHeader: React.FC = () => {
             /* Login button for unauthenticated users */
             <Button
               onClick={handleLogin}
-              className="bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white border-0"
+              className="bg-gradient-to-r from-[#7172f9] to-[#9b9cfd] hover:opacity-90 text-white border-0"
             >
               <LogIn className="mr-2 h-4 w-4" />
               Login

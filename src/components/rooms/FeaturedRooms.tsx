@@ -12,10 +12,10 @@ interface FeaturedRoomsProps {
   userRole?: 'searcher' | 'owner' | 'admin';
 }
 
-const FeaturedRooms: React.FC<FeaturedRoomsProps> = ({ 
-  rooms, 
-  onViewRoom, 
-  userRole = 'searcher' 
+const FeaturedRooms: React.FC<FeaturedRoomsProps> = ({
+  rooms,
+  onViewRoom,
+  userRole = 'searcher'
 }) => {
   const [displayCount, setDisplayCount] = useState(6);
   const [filter, setFilter] = useState<'all' | 'trending' | 'latest'>('all');
@@ -47,7 +47,7 @@ const FeaturedRooms: React.FC<FeaturedRoomsProps> = ({
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-12">
           <div className="space-y-2 mb-6 md:mb-0">
             <div className="flex items-center space-x-2">
-              <TrendingUp className="h-6 w-6 text-rose-500" />
+              <TrendingUp className="h-6 w-6 text-[#7172f9]" />
               <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
                 Featured Rooms
               </h2>
@@ -62,14 +62,14 @@ const FeaturedRooms: React.FC<FeaturedRoomsProps> = ({
             <Button
               variant={filter === 'all' ? 'default' : 'outline'}
               onClick={() => setFilter('all')}
-              className={filter === 'all' ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white border-0' : ''}
+              className={filter === 'all' ? 'bg-gradient-to-r from-[#7172f9] to-[#9b9cfd] text-white border-0' : ''}
             >
               All Rooms
             </Button>
             <Button
               variant={filter === 'trending' ? 'default' : 'outline'}
               onClick={() => setFilter('trending')}
-              className={filter === 'trending' ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white border-0' : ''}
+              className={filter === 'trending' ? 'bg-gradient-to-r from-[#7172f9] to-[#9b9cfd] text-white border-0' : ''}
             >
               <TrendingUp className="h-4 w-4 mr-2" />
               Trending
@@ -77,7 +77,7 @@ const FeaturedRooms: React.FC<FeaturedRoomsProps> = ({
             <Button
               variant={filter === 'latest' ? 'default' : 'outline'}
               onClick={() => setFilter('latest')}
-              className={filter === 'latest' ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white border-0' : ''}
+              className={filter === 'latest' ? 'bg-gradient-to-r from-[#7172f9] to-[#9b9cfd] text-white border-0' : ''}
             >
               Latest
             </Button>
@@ -87,11 +87,11 @@ const FeaturedRooms: React.FC<FeaturedRoomsProps> = ({
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
           <div className="text-center p-4 rounded-lg bg-card/50 backdrop-blur-sm border border-border/50">
-            <p className="text-2xl font-bold text-rose-500">{filteredRooms.length}+</p>
+            <p className="text-2xl font-bold text-[#7172f9]">{filteredRooms.length}+</p>
             <p className="text-sm text-muted-foreground">Available Rooms</p>
           </div>
           <div className="text-center p-4 rounded-lg bg-card/50 backdrop-blur-sm border border-border/50">
-            <p className="text-2xl font-bold text-orange-500">50+</p>
+            <p className="text-2xl font-bold text-[#9b9cfd]">50+</p>
             <p className="text-sm text-muted-foreground">Locations</p>
           </div>
           <div className="text-center p-4 rounded-lg bg-card/50 backdrop-blur-sm border border-border/50">
@@ -122,7 +122,7 @@ const FeaturedRooms: React.FC<FeaturedRoomsProps> = ({
             <Button
               onClick={loadMore}
               size="lg"
-              className="bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white border-0 px-8"
+              className="bg-gradient-to-r from-[#7172f9] to-[#9b9cfd] hover:opacity-90 text-white border-0 px-8"
             >
               Load More Rooms
             </Button>

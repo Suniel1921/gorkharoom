@@ -14,7 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { NEPAL_LOCATIONS, KATHMANDU_AREAS, ROOM_AMENITIES } from '@/types/room';
+import { Room, NEPAL_LOCATIONS, KATHMANDU_AREAS, ROOM_AMENITIES } from '@/types/room';
 
 const roomSchema = z.object({
   title: z.string().min(10, 'Title must be at least 10 characters'),
@@ -23,6 +23,12 @@ const roomSchema = z.object({
   city: z.string().min(1, 'City is required'),
   area: z.string().min(1, 'Area is required'),
   address: z.string().min(10, 'Full address is required'),
+  landmarks: z.array(z.string()).default([]),
+  googleMapsLink: z.string().optional(),
+  coordinates: z.object({
+    lat: z.number(),
+    lng: z.number(),
+  }).optional(),
   roomType: z.enum(['single', 'double', 'shared', 'studio', 'apartment']),
   furnished: z.boolean(),
   parking: z.boolean(),
@@ -43,31 +49,43 @@ type RoomFormData = z.infer<typeof roomSchema>;
 
 interface AddRoomFormProps {
   onClose: () => void;
-  onSubmit: (data: RoomFormData & { imageFiles: File[] }) => Promise<void>; // Updated to return Promise
+  onSubmit: (data: RoomFormData & { imageFiles: File[]; id?: string }) => Promise<void>;
+  room?: Room | null;
 }
 
-const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
-  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
-  const [selectedProfessions, setSelectedProfessions] = useState<string[]>([]);
-  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit, room }) => {
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>(room?.amenities || []);
+  const [selectedProfessions, setSelectedProfessions] = useState<string[]>(room?.preferences?.profession || []);
+  const [uploadedImages, setUploadedImages] = useState<string[]>(room?.images?.map(img => img.url) || []);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [customProfession, setCustomProfession] = useState('');
+  const [landmarkInput, setLandmarkInput] = useState('');
 
   const form = useForm<RoomFormData>({
     resolver: zodResolver(roomSchema),
     defaultValues: {
-      furnished: false,
-      parking: false,
-      wifi: false,
-      kitchen: false,
-      smokingAllowed: false,
-      petsAllowed: false,
-      washroom: 'shared',
-      gender: 'any',
-      roomType: 'single',
-      minStay: 3,
-      amenities: [],
-      profession: [],
+      title: room?.title || '',
+      description: room?.description || '',
+      price: room?.price || 0,
+      city: room?.location?.city || '',
+      area: room?.location?.area || '',
+      address: room?.location?.address || '',
+      landmarks: room?.location?.landmarks || [],
+      googleMapsLink: room?.location?.googleMapsLink || '',
+      roomType: room?.roomType || 'single',
+      furnished: room?.features?.furnished || false,
+      parking: room?.features?.parking || false,
+      wifi: room?.features?.wifi || false,
+      kitchen: room?.features?.kitchen || false,
+      washroom: room?.features?.washroom || 'shared',
+      gender: room?.preferences?.gender || 'any',
+      smokingAllowed: room?.preferences?.smokingAllowed || false,
+      petsAllowed: room?.preferences?.petsAllowed || false,
+      availableFrom: room?.availability?.availableFrom ? new Date(room.availability.availableFrom).toISOString().split('T')[0] : '',
+      minStay: room?.availability?.minStay || 3,
+      ownerPhone: room?.ownerPhone || '',
+      amenities: room?.amenities || [],
+      profession: room?.preferences?.profession || [],
     },
   });
 
@@ -119,7 +137,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
   };
 
   const handleFormSubmit = async (data: RoomFormData) => {
-    if (imageFiles.length === 0) {
+    if (imageFiles.length === 0 && !room) {
       toast({
         title: "Images required",
         description: "Please upload at least one image of your room.",
@@ -128,7 +146,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
       return;
     }
 
-    await onSubmit({ ...data, imageFiles }); // Wait for submission to complete
+    await onSubmit({ ...data, imageFiles, id: room?.id }); // Wait for submission to complete
   };
 
   return (
@@ -139,7 +157,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
             <Button variant="ghost" size="sm" onClick={onClose}>
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h2 className="text-2xl font-bold">Post Your Room</h2>
+            <h2 className="text-2xl font-bold">{room ? 'Edit Your Room' : 'Post Your Room'}</h2>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
             <X className="h-4 w-4" />
@@ -175,7 +193,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
-                        <Textarea 
+                        <Textarea
                           placeholder="Describe your room in detail - location benefits, nearby facilities, room features..."
                           className="min-h-[100px]"
                           {...field}
@@ -194,8 +212,8 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                       <FormItem>
                         <FormLabel>Monthly Rent (NPR)</FormLabel>
                         <FormControl>
-                          <Input 
-                            type="number" 
+                          <Input
+                            type="number"
                             placeholder="15000"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
@@ -212,7 +230,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Room Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select room type" />
@@ -247,7 +265,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>City</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select city" />
@@ -270,18 +288,27 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Area</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        {form.watch('city') === 'Kathmandu' ? (
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select area" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {KATHMANDU_AREAS.map(area => (
+                                <SelectItem key={area} value={area}>{area}</SelectItem>
+                              ))}
+                              {field.value && !KATHMANDU_AREAS.includes(field.value) && (
+                                <SelectItem value={field.value}>{field.value}</SelectItem>
+                              )}
+                            </SelectContent>
+                          </Select>
+                        ) : (
                           <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select area" />
-                            </SelectTrigger>
+                            <Input placeholder="e.g., Lakeside" {...field} />
                           </FormControl>
-                          <SelectContent>
-                            {KATHMANDU_AREAS.map(area => (
-                              <SelectItem key={area} value={area}>{area}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        )}
                         <FormMessage />
                       </FormItem>
                     )}
@@ -301,6 +328,72 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     </FormItem>
                   )}
                 />
+
+                <FormField
+                  control={form.control}
+                  name="googleMapsLink"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Google Maps Link (Optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., https://maps.app.goo.gl/..." {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="space-y-3">
+                  <Label>Nearby Landmarks</Label>
+                  <div className="flex space-x-2">
+                    <Input
+                      placeholder="e.g., Bhatbhateni Supermarket"
+                      value={landmarkInput}
+                      onChange={(e) => setLandmarkInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          if (landmarkInput.trim()) {
+                            const current = form.getValues('landmarks') || [];
+                            if (!current.includes(landmarkInput.trim())) {
+                              form.setValue('landmarks', [...current, landmarkInput.trim()]);
+                            }
+                            setLandmarkInput('');
+                          }
+                        }
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        if (landmarkInput.trim()) {
+                          const current = form.getValues('landmarks') || [];
+                          if (!current.includes(landmarkInput.trim())) {
+                            form.setValue('landmarks', [...current, landmarkInput.trim()]);
+                          }
+                          setLandmarkInput('');
+                        }
+                      }}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(form.watch('landmarks') || []).map((landmark, index) => (
+                      <Badge key={index} variant="secondary" className="flex items-center space-x-1">
+                        <span>{landmark}</span>
+                        <X
+                          className="h-3 w-3 cursor-pointer"
+                          onClick={() => {
+                            const current = form.getValues('landmarks') || [];
+                            form.setValue('landmarks', current.filter((_, i) => i !== index));
+                          }}
+                        />
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
@@ -370,7 +463,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Washroom Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select washroom type" />
@@ -390,7 +483,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                 <div className="space-y-3">
                   <h4 className="font-medium">Additional Amenities</h4>
                   <div className="flex flex-wrap gap-2">
-                    {ROOM_AMENITIES.map(amenity => (
+                    {Array.from(new Set([...ROOM_AMENITIES, ...selectedAmenities])).map(amenity => (
                       <Badge
                         key={amenity}
                         variant={selectedAmenities.includes(amenity) ? "default" : "outline"}
@@ -417,7 +510,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Preferred Gender</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select gender preference" />
@@ -436,7 +529,7 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                 <div className="space-y-3">
                   <Label>Preferred Professions</Label>
                   <div className="flex flex-wrap gap-2">
-                    {professionOptions.map(profession => (
+                    {Array.from(new Set([...professionOptions, ...selectedProfessions])).map(profession => (
                       <Badge
                         key={profession}
                         variant={selectedProfessions.includes(profession) ? "default" : "outline"}
@@ -515,8 +608,8 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
                       <FormItem>
                         <FormLabel>Minimum Stay (months)</FormLabel>
                         <FormControl>
-                          <Input 
-                            type="number" 
+                          <Input
+                            type="number"
                             min="1"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value) || 1)}
@@ -588,8 +681,8 @@ const AddRoomForm: React.FC<AddRoomFormProps> = ({ onClose, onSubmit }) => {
               <Button type="button" variant="outline" onClick={onClose} className="flex-1">
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1 bg-rose-600 hover:bg-rose-700">
-                Post Room
+              <Button type="submit" className="flex-1 bg-[#7172f9] hover:bg-[#7172f9]/90">
+                {room ? 'Update Room' : 'Post Room'}
               </Button>
             </div>
           </form>

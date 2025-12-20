@@ -237,7 +237,11 @@ const SearchFilters: React.FC<SearchFiltersProps> = ({
 
       {/* Clear Filters Button */}
       <div className="pt-4">
-        <Button onClick={handleClearFilters} variant="outline" className="w-full">
+        <Button
+          onClick={handleClearFilters}
+          variant="outline"
+          className="w-full border-[#7172f9]/20 text-[#7172f9] hover:bg-[#7172f9]/5"
+        >
           Clear All Filters
         </Button>
       </div>

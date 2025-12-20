@@ -6,7 +6,7 @@ import { User, AuthState, LoginCredentials, RegisterCredentials } from '../types
 
 // Correctly define the API base URL for authentication endpoints.
 // For production, you would use an environment variable like import.meta.env.VITE_API_URL
-const API_BASE_URL = 'http://localhost:3000/api/auth'; 
+const API_BASE_URL = `${import.meta.env.VITE_API_URL}/auth`;
 
 interface AuthStore extends AuthState {
   register: (credentials: RegisterCredentials) => Promise<{ success: boolean; message?: string }>;
@@ -58,7 +58,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       const user: User = data;
       localStorage.setItem('user', JSON.stringify(user));
       set({ user, isAuthenticated: true, isLoading: false });
-      
+
       window.location.href = getRedirectPath(user.role);
       return { success: true };
 
@@ -82,11 +82,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       });
 
       const data = await response.json();
-      
+
       if (!response.ok) {
         throw new Error(data.message || 'Login failed');
       }
-      
+
       const user: User = data;
       localStorage.setItem('user', JSON.stringify(user));
       set({ user, isAuthenticated: true, isLoading: false });
@@ -126,7 +126,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       set({ isLoading: false });
       return;
     }
-    
+
     try {
       const response = await fetch(`${API_BASE_URL}/check-auth`, {
         method: 'GET',

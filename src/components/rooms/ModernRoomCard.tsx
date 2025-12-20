@@ -1,6 +1,6 @@
 // frontend/src/components/rooms/ModernRoomCard.tsx
 import React from 'react';
-import { MapPin, User, Wifi, Car, Heart, Share, Eye } from 'lucide-react';
+import { MapPin, User, Wifi, Car, Heart, Share, Eye, Edit3, Trash2, CheckCircle2, Clock, XCircle, Home } from 'lucide-react';
 import { Room } from '../../types/room';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -10,122 +10,148 @@ interface ModernRoomCardProps {
   room: Room;
   onView?: (room: Room) => void;
   onEdit?: (room: Room) => void;
+  onDelete?: (roomId: string) => void;
   userRole?: 'searcher' | 'owner' | 'admin';
   showStatus?: boolean;
   onApprove?: (roomId: string) => void;
   onReject?: (roomId: string) => void;
+  onSetPending?: (roomId: string) => void;
 }
 
 const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
   room,
   onView,
   onEdit,
+  onDelete,
   userRole = 'searcher',
   showStatus = false,
   onApprove,
   onReject,
+  onSetPending,
 }) => {
-  const getRoomTypeLabel = (type: string) => {
-    return type.charAt(0).toUpperCase() + type.slice(1) + ' Room';
+  const getStatusConfig = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return { icon: CheckCircle2, color: 'bg-emerald-500', text: 'Active', bg: 'bg-emerald-50' };
+      case 'pending':
+        return { icon: Clock, color: 'bg-amber-500', text: 'Pending', bg: 'bg-amber-50' };
+      case 'rejected':
+        return { icon: XCircle, color: 'bg-red-500', text: 'Rejected', bg: 'bg-red-50' };
+      default:
+        return { icon: Clock, color: 'bg-gray-500', text: status, bg: 'bg-gray-50' };
+    }
   };
 
+  const statusConfig = getStatusConfig(room.status);
+
   return (
-    <Card className="group overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-black/20 transition-all duration-500 hover:-translate-y-1">
+    <Card className="group overflow-hidden border border-gray-100 bg-white hover:border-[#7172f9]/30 transition-all duration-500 hover:-translate-y-2 rounded-[2.5rem]">
       {/* Image Container */}
       <div className="relative aspect-[4/3] overflow-hidden">
         {room.images && room.images.length > 0 && room.images[0]?.url ? (
           <img
             src={room.images[0].url}
             alt={room.title}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out"
             onError={(e) => {
-              console.error('Image failed to load:', room.images[0].url);
               e.currentTarget.src = 'https://via.placeholder.com/800x600?text=No+Image';
             }}
           />
         ) : (
-          <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-            <span className="text-gray-500">No Image Available</span>
+          <div className="w-full h-full bg-gray-100 flex items-center justify-center">
+            <span className="text-gray-400 font-medium">No Image Available</span>
           </div>
         )}
 
         {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500"></div>
 
-        {/* Action Buttons */}
-        <div className="absolute top-3 right-3 flex flex-col space-y-2 opacity-0 group-hover:opacity-100 transition-all duration-300">
-          <Button size="icon" variant="outline" className="h-8 w-8 bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20">
-            <Heart className="h-4 w-4" />
-          </Button>
-          <Button size="icon" variant="outline" className="h-8 w-8 bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20">
-            <Share className="h-4 w-4" />
-          </Button>
-        </div>
+        {/* Status Badge */}
+        {(showStatus || userRole === 'owner' || userRole === 'admin') && (
+          <div className="absolute top-4 left-4">
+            <Badge className={`${statusConfig.bg} ${statusConfig.color.replace('bg-', 'text-')} border border-white/20 backdrop-blur-md px-3 py-1.5 rounded-xl text-[10px] font-black tracking-wider uppercase flex items-center space-x-1.5`}>
+              <statusConfig.icon className="h-3 w-3" />
+              <span>{statusConfig.text}</span>
+            </Badge>
+          </div>
+        )}
 
-        {/* Room Type Badge */}
-        <div className="absolute top-3 left-3">
-          <Badge className="bg-white/10 backdrop-blur-sm border-white/20 text-white">
-            {getRoomTypeLabel(room.roomType)}
+        {/* Views Count */}
+        <div className="absolute top-4 right-4">
+          <Badge className="bg-white/20 backdrop-blur-md border border-white/30 text-white px-3 py-1.5 rounded-xl text-[10px] font-bold flex items-center space-x-1.5">
+            <Eye className="h-3 w-3" />
+            <span>{room.views || 0}</span>
           </Badge>
         </div>
 
-        {/* Price */}
-        <div className="absolute bottom-3 left-3 text-white">
-          <p className="text-2xl font-bold">₹{room.price.toLocaleString()}</p>
-          <p className="text-sm opacity-90">per month</p>
+        {/* Price Tag */}
+        <div className="absolute bottom-6 left-6 text-white">
+          <div className="flex items-baseline space-x-1">
+            <span className="text-3xl font-black">₹{room.price.toLocaleString()}</span>
+            <span className="text-xs opacity-80 font-bold uppercase tracking-widest">/ month</span>
+          </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="p-6 space-y-4">
+      <div className="p-6 space-y-5">
         {/* Title and Location */}
         <div className="space-y-2">
-          <h3 className="font-semibold text-xl text-foreground line-clamp-2 group-hover:text-rose-500 transition-colors">
+          <div className="flex items-center justify-between">
+            <Badge variant="outline" className="text-[10px] font-bold border-[#7172f9]/20 text-[#7172f9] rounded-lg px-2 py-0.5 uppercase tracking-tighter">
+              {room.roomType}
+            </Badge>
+            <div className="flex items-center text-gray-400 text-xs font-medium">
+              <MapPin className="h-3 w-3 mr-1 text-[#7172f9]" />
+              {room.location.city}
+            </div>
+          </div>
+
+          <h3 className="font-black text-xl text-gray-900 line-clamp-1 group-hover:text-[#7172f9] transition-colors duration-300">
             {room.title}
           </h3>
 
-          <div className="flex items-center text-muted-foreground">
-            <MapPin className="h-4 w-4 mr-1 flex-shrink-0" />
-            <span className="text-sm">{room.location.area}, {room.location.city}</span>
-          </div>
-        </div>
+          <p className="text-sm text-gray-500 font-medium line-clamp-1">
+            {room.location.area}, {room.location.address}
+          </p>
 
-        {/* Features */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3 text-muted-foreground">
-            {room.features.wifi && <Wifi className="h-4 w-4" />}
-            {room.features.parking && <Car className="h-4 w-4" />}
-            {room.preferences.gender !== 'any' && (
-              <div className="flex items-center">
-                <User className="h-4 w-4 mr-1" />
-                <span className="text-xs capitalize">{room.preferences.gender}</span>
+          {room.status === 'rejected' && room.rejectionReason && (
+            <div className="mt-3 p-3 rounded-xl bg-red-50 border border-red-100 animate-in slide-in-from-top-2 duration-500">
+              <div className="flex items-start space-x-2">
+                <XCircle className="h-4 w-4 text-red-500 mt-0.5 shrink-0" />
+                <div className="space-y-1">
+                  <p className="text-[10px] font-black text-red-600 uppercase tracking-wider">Rejection Reason</p>
+                  <p className="text-xs text-red-700 font-medium leading-relaxed">
+                    {room.rejectionReason}
+                  </p>
+                </div>
               </div>
-            )}
-          </div>
-
-          <div className="flex items-center space-x-1 text-muted-foreground">
-            <Eye className="h-4 w-4" />
-            <span className="text-xs">245 views</span>
-          </div>
+            </div>
+          )}
         </div>
 
-        {/* Key Features Tags */}
-        <div className="flex flex-wrap gap-2">
+        {/* Features Row */}
+        <div className="flex items-center space-x-4 py-1">
+          <div className="flex items-center space-x-1.5 text-gray-600">
+            <div className="p-1.5 rounded-lg bg-gray-50">
+              <Wifi className="h-3.5 w-3.5 text-[#7172f9]" />
+            </div>
+            <span className="text-[11px] font-bold">{room.features.wifi ? 'WiFi' : 'No WiFi'}</span>
+          </div>
+          <div className="flex items-center space-x-1.5 text-gray-600">
+            <div className="p-1.5 rounded-lg bg-gray-50">
+              <Car className="h-3.5 w-3.5 text-[#7172f9]" />
+            </div>
+            <span className="text-[11px] font-bold">{room.features.parking ? 'Parking' : 'No Parking'}</span>
+          </div>
           {room.features.furnished && (
-            <Badge variant="secondary" className="text-xs bg-secondary/50">Furnished</Badge>
+            <div className="flex items-center space-x-1.5 text-gray-600">
+              <div className="p-1.5 rounded-lg bg-gray-50">
+                <Home className="h-3.5 w-3.5 text-[#7172f9]" />
+              </div>
+              <span className="text-[11px] font-bold">Furnished</span>
+            </div>
           )}
-          {room.features.kitchen && (
-            <Badge variant="secondary" className="text-xs bg-secondary/50">Kitchen</Badge>
-          )}
-          <Badge variant="secondary" className="text-xs bg-secondary/50 capitalize">
-            {room.features.washroom} washroom
-          </Badge>
-        </div>
-
-        {/* Availability Info */}
-        <div className="text-sm text-muted-foreground space-y-1">
-          <p>Available from: {new Date(room.availability.availableFrom).toLocaleDateString()}</p>
-          <p>Min stay: {room.availability.minStay} months</p>
         </div>
 
         {/* Action Buttons */}
@@ -133,48 +159,64 @@ const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
           {userRole === 'searcher' && (
             <Button
               onClick={() => onView?.(room)}
-              className="w-full bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white border-0"
+              className="w-full h-12 bg-gradient-to-r from-[#7172f9] to-[#9b9cfd] hover:opacity-90 text-white border border-[#7172f9]/20 rounded-2xl font-black transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
             >
               View Details
             </Button>
           )}
 
           {userRole === 'owner' && (
-            <div className="flex space-x-2">
-              <Button onClick={() => onView?.(room)} variant="outline" className="flex-1">
+            <div className="flex space-x-3">
+              <Button
+                onClick={() => onView?.(room)}
+                variant="outline"
+                className="flex-1 h-12 rounded-2xl font-bold border-gray-100 hover:bg-gray-50 hover:text-[#7172f9] transition-all"
+              >
                 View
               </Button>
               <Button
                 onClick={() => onEdit?.(room)}
-                className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white border-0"
+                className="flex-1 h-12 bg-gradient-to-r from-[#7172f9] to-[#9b9cfd] hover:opacity-90 text-white border border-[#7172f9]/20 rounded-2xl font-bold transition-all duration-300 hover:scale-[1.02]"
               >
+                <Edit3 className="h-4 w-4 mr-2" />
                 Edit
               </Button>
             </div>
           )}
 
           {userRole === 'admin' && (
-            <div className="flex space-x-2">
-              <Button onClick={() => onView?.(room)} variant="outline" className="flex-1">
-                View
+            <div className="flex flex-col space-y-3">
+              <Button onClick={() => onView?.(room)} variant="outline" className="w-full h-12 rounded-2xl font-bold border-gray-100">
+                View Details
               </Button>
-              {room.status === 'pending' && (
-                <>
+
+              <div className="flex space-x-2">
+                {room.status !== 'approved' && (
                   <Button
                     onClick={() => onApprove?.(room.id)}
-                    className="flex-1 bg-green-600 hover:bg-green-700 text-white border-0"
+                    className="flex-1 h-10 bg-emerald-500 hover:bg-emerald-600 text-white border border-emerald-500/20 rounded-xl text-xs font-bold"
                   >
                     Approve
                   </Button>
+                )}
+                {room.status !== 'rejected' && (
                   <Button
                     onClick={() => onReject?.(room.id)}
-                    variant="destructive"
-                    className="flex-1"
+                    className="flex-1 h-10 bg-red-500 hover:bg-red-600 text-white border border-red-500/20 rounded-xl text-xs font-bold"
                   >
                     Reject
                   </Button>
-                </>
-              )}
+                )}
+                {room.status !== 'pending' && (
+                  <Button
+                    onClick={() => onSetPending?.(room.id)}
+                    variant="outline"
+                    className="flex-1 h-10 rounded-xl text-xs font-bold border-gray-200 text-gray-600"
+                  >
+                    Set Pending
+                  </Button>
+                )}
+              </div>
             </div>
           )}
         </div>

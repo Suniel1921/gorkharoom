@@ -30,7 +30,7 @@ const RegisterForm: React.FC = () => {
     }
 
     const result = await register({ name, email, password });
-    
+
     if (result.success) {
       toast({
         title: "Registration Successful",
@@ -46,12 +46,12 @@ const RegisterForm: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-50 to-orange-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#7172f9]/5 to-[#9b9cfd]/5 flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
         {/* Logo */}
         <div className="text-center">
           <div className="inline-flex items-center space-x-2 mb-4">
-            <div className="bg-rose-500 p-3 rounded-xl">
+            <div className="bg-[#7172f9] p-3 rounded-xl">
               <span className="text-white font-bold text-2xl">R</span>
             </div>
             <h1 className="text-2xl font-bold text-gray-900">RoomRental Nepal</h1>
@@ -92,7 +92,7 @@ const RegisterForm: React.FC = () => {
                   required
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
@@ -120,13 +120,13 @@ const RegisterForm: React.FC = () => {
                 </div>
               </div>
 
-              <Button type="submit" className="w-full bg-rose-500 hover:bg-rose-600" disabled={isLoading}>
+              <Button type="submit" className="w-full bg-[#7172f9] hover:bg-[#7172f9]/90" disabled={isLoading}>
                 {isLoading ? 'Creating account...' : 'Sign Up'}
               </Button>
             </form>
             <div className="mt-4 text-center text-sm">
               Already have an account?{" "}
-              <Link to="/login" className="underline text-rose-600 hover:text-rose-800">
+              <Link to="/login" className="underline text-[#7172f9] hover:text-[#7172f9]/80">
                 Sign In
               </Link>
             </div>

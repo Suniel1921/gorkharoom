@@ -1,11 +1,42 @@
-
 import React, { useState } from 'react';
-import { ArrowLeft, MapPin, User, Wifi, Car, Share, Heart, Phone, MessageCircle, Calendar, Home, Shield, Star, CheckCircle, XCircle, Clock, Users } from 'lucide-react';
+import {
+  ArrowLeft,
+  MapPin,
+  User,
+  Wifi,
+  Car,
+  Share,
+  Heart,
+  Phone,
+  MessageCircle,
+  Calendar,
+  Home,
+  Shield,
+  Star,
+  CheckCircle,
+  XCircle,
+  Clock,
+  Users,
+  Eye,
+  Tv,
+  Wind,
+  Zap,
+  Navigation,
+  Utensils,
+  Dumbbell,
+  Waves,
+  ShieldCheck,
+  Layout,
+  Droplets,
+  Monitor,
+  Archive,
+  CheckCircle2,
+  UtensilsCrossed
+} from 'lucide-react';
 import { Room } from '../../types/room';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Separator } from '@/components/ui/separator';
 
 interface RoomDetailPageProps {
@@ -17,14 +48,14 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const getRoomTypeLabel = (type: string) => {
-    const typeLabels = {
+    const typeLabels: Record<string, string> = {
       single: 'Single Room',
       double: 'Double Room',
       shared: 'Shared Room',
       studio: 'Studio Apartment',
       apartment: 'Full Apartment'
     };
-    return typeLabels[type as keyof typeof typeLabels] || type;
+    return typeLabels[type.toLowerCase()] || type;
   };
 
   const getStatusColor = (status: string) => {
@@ -34,6 +65,25 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
       case 'rejected': return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
       default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
     }
+  };
+
+  const getAmenityIcon = (amenity: string) => {
+    const lowerAmenity = amenity.toLowerCase();
+    if (lowerAmenity.includes('wifi')) return <Wifi className="h-5 w-5" />;
+    if (lowerAmenity.includes('parking')) return <Car className="h-5 w-5" />;
+    if (lowerAmenity.includes('kitchen')) return <Utensils className="h-5 w-5" />;
+    if (lowerAmenity.includes('laundry') || lowerAmenity.includes('washing')) return <Wind className="h-5 w-5" />;
+    if (lowerAmenity.includes('ac') || lowerAmenity.includes('air')) return <Wind className="h-5 w-5" />;
+    if (lowerAmenity.includes('tv')) return <Tv className="h-5 w-5" />;
+    if (lowerAmenity.includes('gym')) return <Dumbbell className="h-5 w-5" />;
+    if (lowerAmenity.includes('pool')) return <Waves className="h-5 w-5" />;
+    if (lowerAmenity.includes('security')) return <ShieldCheck className="h-5 w-5" />;
+    if (lowerAmenity.includes('balcony') || lowerAmenity.includes('terrace') || lowerAmenity.includes('garden')) return <Layout className="h-5 w-5" />;
+    if (lowerAmenity.includes('water')) return <Droplets className="h-5 w-5" />;
+    if (lowerAmenity.includes('power') || lowerAmenity.includes('backup')) return <Zap className="h-5 w-5" />;
+    if (lowerAmenity.includes('table') || lowerAmenity.includes('desk')) return <Monitor className="h-5 w-5" />;
+    if (lowerAmenity.includes('wardrobe') || lowerAmenity.includes('cupboard')) return <Archive className="h-5 w-5" />;
+    return <CheckCircle2 className="h-5 w-5" />;
   };
 
   const formatDate = (dateString: string) => {
@@ -119,7 +169,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                     <div>
                       <h1 className="text-3xl font-bold text-foreground mb-2">{room.title}</h1>
                       <div className="flex items-center text-muted-foreground mb-4">
-                        <MapPin className="h-5 w-5 mr-2" />
+                        <MapPin className="h-5 w-5 mr-2 text-[#7172f9]" />
                         <span>{room.location.address}, {room.location.area}, {room.location.city}</span>
                       </div>
                     </div>
@@ -133,13 +183,20 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                       {getRoomTypeLabel(room.roomType)}
                     </Badge>
                     <div className="flex items-center text-yellow-500">
-                      <Star className="h-4 w-4 fill-current" />
-                      <Star className="h-4 w-4 fill-current" />
-                      <Star className="h-4 w-4 fill-current" />
-                      <Star className="h-4 w-4 fill-current" />
-                      <Star className="h-4 w-4" />
-                      <span className="ml-2 text-sm text-muted-foreground">4.2 (23 reviews)</span>
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`h-4 w-4 ${i < Math.floor(room.rating || 0) ? 'fill-current' : ''}`}
+                        />
+                      ))}
+                      <span className="ml-2 text-sm text-muted-foreground">
+                        {room.rating || 0} ({room.reviewsCount || 0} reviews)
+                      </span>
                     </div>
+                    <Badge variant="outline" className="flex items-center">
+                      <Eye className="h-3 w-3 mr-1" />
+                      {room.views || 0} views
+                    </Badge>
                     <Badge variant={room.availability.available ? "default" : "secondary"} className="flex items-center">
                       {room.availability.available ? (
                         <CheckCircle className="h-3 w-3 mr-1" />
@@ -152,25 +209,42 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
 
                   <p className="text-muted-foreground leading-relaxed">{room.description}</p>
 
+                  {/* Location Highlights */}
+                  {(room.location.landmarks?.length || room.location.googleMapsLink) && (
+                    <div className="space-y-3 pt-2">
+                      <h4 className="font-semibold text-foreground flex items-center">
+                        <MapPin className="h-4 w-4 mr-2 text-[#7172f9]" />
+                        Location Highlights
+                      </h4>
+                      <div className="flex flex-wrap gap-2">
+                        {room.location.landmarks?.map((landmark, index) => (
+                          <Badge key={index} variant="outline" className="bg-[#7172f9]/5 border-[#7172f9]/20 text-[#7172f9]">
+                            {landmark}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Property Details */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
                     <div className="text-center p-3 bg-muted/50 rounded-lg">
-                      <Clock className="h-5 w-5 mx-auto mb-1 text-rose-500" />
+                      <Clock className="h-5 w-5 mx-auto mb-1 text-[#7172f9]" />
                       <p className="text-sm font-medium">Available From</p>
                       <p className="text-xs text-muted-foreground">{formatDate(room.availability.availableFrom)}</p>
                     </div>
                     <div className="text-center p-3 bg-muted/50 rounded-lg">
-                      <Calendar className="h-5 w-5 mx-auto mb-1 text-rose-500" />
+                      <Calendar className="h-5 w-5 mx-auto mb-1 text-[#7172f9]" />
                       <p className="text-sm font-medium">Min Stay</p>
                       <p className="text-xs text-muted-foreground">{room.availability.minStay} months</p>
                     </div>
                     <div className="text-center p-3 bg-muted/50 rounded-lg">
-                      <Users className="h-5 w-5 mx-auto mb-1 text-rose-500" />
+                      <Users className="h-5 w-5 mx-auto mb-1 text-[#7172f9]" />
                       <p className="text-sm font-medium">Gender Pref.</p>
                       <p className="text-xs text-muted-foreground capitalize">{room.preferences.gender}</p>
                     </div>
                     <div className="text-center p-3 bg-muted/50 rounded-lg">
-                      <Shield className="h-5 w-5 mx-auto mb-1 text-rose-500" />
+                      <Shield className="h-5 w-5 mx-auto mb-1 text-[#7172f9]" />
                       <p className="text-sm font-medium">Washroom</p>
                       <p className="text-xs text-muted-foreground capitalize">{room.features.washroom}</p>
                     </div>
@@ -191,7 +265,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between p-2 bg-muted/30 rounded">
                         <div className="flex items-center">
-                          <Home className="h-4 w-4 mr-2 text-rose-500" />
+                          <Home className="h-4 w-4 mr-2 text-[#7172f9]" />
                           <span className="text-sm">Furnished</span>
                         </div>
                         {room.features.furnished ? (
@@ -202,7 +276,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                       </div>
                       <div className="flex items-center justify-between p-2 bg-muted/30 rounded">
                         <div className="flex items-center">
-                          <Car className="h-4 w-4 mr-2 text-rose-500" />
+                          <Car className="h-4 w-4 mr-2 text-[#7172f9]" />
                           <span className="text-sm">Parking</span>
                         </div>
                         {room.features.parking ? (
@@ -213,7 +287,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                       </div>
                       <div className="flex items-center justify-between p-2 bg-muted/30 rounded">
                         <div className="flex items-center">
-                          <Wifi className="h-4 w-4 mr-2 text-rose-500" />
+                          <Wifi className="h-4 w-4 mr-2 text-[#7172f9]" />
                           <span className="text-sm">WiFi</span>
                         </div>
                         {room.features.wifi ? (
@@ -224,7 +298,7 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                       </div>
                       <div className="flex items-center justify-between p-2 bg-muted/30 rounded">
                         <div className="flex items-center">
-                          <Home className="h-4 w-4 mr-2 text-rose-500" />
+                          <UtensilsCrossed className="h-4 w-4 mr-2 text-[#7172f9]" />
                           <span className="text-sm">Kitchen Access</span>
                         </div>
                         {room.features.kitchen ? (
@@ -242,7 +316,9 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                     <div className="grid grid-cols-1 gap-2">
                       {room.amenities.map((amenity, index) => (
                         <div key={index} className="flex items-center p-2 bg-muted/30 rounded">
-                          <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                          <div className="text-[#7172f9] mr-2">
+                            {getAmenityIcon(amenity)}
+                          </div>
                           <span className="text-sm">{amenity}</span>
                         </div>
                       ))}
@@ -327,8 +403,36 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
 
                 <Separator className="my-4" />
 
+                {/* Google Maps CTA */}
+                {room.location.googleMapsLink && (
+                  <div className="mb-6">
+                    <div
+                      className="relative h-32 w-full rounded-lg overflow-hidden cursor-pointer group mb-2"
+                      onClick={() => window.open(room.location.googleMapsLink, '_blank')}
+                    >
+                      <img
+                        src={`https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=400&auto=format&fit=crop`}
+                        alt="Map Preview"
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                        <div className="bg-white/90 p-2 rounded-full shadow-lg">
+                          <Navigation className="h-5 w-5 text-[#7172f9]" />
+                        </div>
+                      </div>
+                    </div>
+                    <Button
+                      className="w-full bg-[#7172f9] hover:bg-[#7172f9]/90 text-white"
+                      onClick={() => window.open(room.location.googleMapsLink, '_blank')}
+                    >
+                      <MapPin className="mr-2 h-4 w-4" />
+                      View on Google Maps
+                    </Button>
+                  </div>
+                )}
+
                 <div className="space-y-3">
-                  <Button className="w-full bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white border-0">
+                  <Button className="w-full bg-gradient-to-r from-[#7172f9] to-[#9b9cfd] hover:opacity-90 text-white border-0">
                     <Phone className="mr-2 h-4 w-4" />
                     Contact Owner
                   </Button>
@@ -350,20 +454,16 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                 <h3 className="text-lg font-semibold mb-4">Owner Information</h3>
 
                 <div className="flex items-center space-x-3 mb-4">
-                  <div className="h-12 w-12 bg-gradient-to-br from-rose-500 to-orange-500 rounded-full flex items-center justify-center text-white font-bold">
-                    {room.ownerName.charAt(0).toUpperCase()}
+                  <div className="h-12 w-12 bg-gradient-to-br from-[#7172f9] to-[#9b9cfd] rounded-full flex items-center justify-center text-white font-bold">
+                    {(room.ownerName || 'U').charAt(0).toUpperCase()}
                   </div>
                   <div>
                     <p className="font-medium">{room.ownerName}</p>
                     <p className="text-sm text-muted-foreground">Property Owner</p>
-                    <div className="flex items-center mt-1">
-                      <div className="h-2 w-2 bg-green-500 rounded-full mr-1"></div>
-                      <span className="text-xs text-green-600">Active now</span>
-                    </div>
                   </div>
                 </div>
 
-                <div className="space-y-2 mb-4">
+                <div className="space-y-2">
                   <div className="flex items-center">
                     <Phone className="h-4 w-4 mr-2 text-muted-foreground" />
                     <span className="text-sm">{room.ownerPhone}</span>
@@ -371,17 +471,6 @@ const RoomDetailPage: React.FC<RoomDetailPageProps> = ({ room, onBack }) => {
                   <div className="flex items-center">
                     <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
                     <span className="text-sm">Member since {new Date(room.createdAt).getFullYear()}</span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 text-center text-sm">
-                  <div className="p-2 bg-muted/50 rounded">
-                    <p className="font-medium text-green-600">95%</p>
-                    <p className="text-xs text-muted-foreground">Response rate</p>
-                  </div>
-                  <div className="p-2 bg-muted/50 rounded">
-                    <p className="font-medium text-blue-600">1 hour</p>
-                    <p className="text-xs text-muted-foreground">Response time</p>
                   </div>
                 </div>
               </CardContent>

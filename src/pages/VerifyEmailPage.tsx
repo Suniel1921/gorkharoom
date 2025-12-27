@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuthStore } from '../store/authStore';
+import { useAuthStore, getRedirectPath } from '../store/authStore';
 import { Shield, ArrowLeft, RefreshCw, CheckCircle } from 'lucide-react';
 import OTPInput from '../components/ui/OTPInput';
 
@@ -28,6 +28,15 @@ const VerifyEmailPage: React.FC = () => {
         return () => clearInterval(interval);
     }, [timer]);
 
+    useEffect(() => {
+        // If not coming directly from registration, send a fresh OTP on mount
+        if (!isFromRegister) {
+            resendOTP().catch(err => {
+                console.error('Failed to send initial OTP:', err);
+            });
+        }
+    }, []);
+
     const handleVerify = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
@@ -41,7 +50,8 @@ const VerifyEmailPage: React.FC = () => {
         const result = await verifyEmail(otp);
         if (result.success) {
             setSuccess('Email verified successfully! Redirecting...');
-            setTimeout(() => navigate('/'), 2000);
+            const redirectPath = user ? getRedirectPath(user.role) : '/';
+            setTimeout(() => navigate(redirectPath), 2000);
         } else {
             setError(result.message || 'Verification failed');
         }

@@ -1,146 +1,207 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-import { Lock, Key, ArrowLeft, RefreshCw, CheckCircle } from 'lucide-react';
+import { Lock, Key, ArrowLeft, RefreshCw, CheckCircle, Eye, EyeOff } from 'lucide-react';
 import OTPInput from '../components/ui/OTPInput';
 
 const ResetPasswordPage: React.FC = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { resetPassword, isLoading } = useAuthStore();
-
-    const email = location.state?.email || '';
+    const { verifyResetOTP, resetPassword, isLoading } = useAuthStore();
+    const [step, setStep] = useState(1); // 1: Verify OTP, 2: Set Password
     const [otp, setOtp] = useState('');
-    const [newPassword, setNewPassword] = useState('');
+    const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const email = location.state?.email || '';
+
+    useEffect(() => {
+        if (!email) {
+            navigate('/forgot-password');
+        }
+    }, [email, navigate]);
+
+    const handleVerifyOTP = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
-        setSuccess(null);
 
         if (otp.length !== 6) {
             setError('Please enter a valid 6-digit code');
             return;
         }
-        if (newPassword.length < 8) {
+
+        const result = await verifyResetOTP(email, otp);
+        if (result.success) {
+            setStep(2);
+        } else {
+            setError(result.message || 'Verification failed');
+        }
+    };
+
+    const handleResetPassword = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError(null);
+
+        if (password.length < 8) {
             setError('Password must be at least 8 characters long');
             return;
         }
-        if (newPassword !== confirmPassword) {
+
+        if (password !== confirmPassword) {
             setError('Passwords do not match');
             return;
         }
 
-        const result = await resetPassword({ email, otp, newPassword });
+        const result = await resetPassword({ email, otp, password });
         if (result.success) {
-            setSuccess('Password reset successfully! Redirecting to login...');
-            setTimeout(() => navigate('/login'), 2000);
+            navigate('/login', { state: { message: 'Password reset successful! Please login with your new password.' } });
         } else {
             setError(result.message || 'Failed to reset password');
         }
     };
 
-    if (!email) {
-        return (
-            <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 text-center">
-                <p className="text-gray-600">Invalid session. Please start over.</p>
-                <Link to="/forgot-password" title="forgot-password" className="text-primary mt-4 inline-block">Go back</Link>
-            </div>
-        );
-    }
+    if (!email) return null;
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-gradient-to-br from-[#7172f9]/5 to-[#9b9cfd]/5 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                <h2 className="text-center text-3xl font-extrabold text-gray-900">
-                    Reset Password
-                </h2>
-                <p className="mt-2 text-center text-sm text-gray-600">
-                    Enter the code sent to <span className="font-medium text-gray-900">{email}</span> and your new password.
-                </p>
-            </div>
-
-            <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-                    <form className="space-y-6" onSubmit={handleSubmit}>
-                        <div className="mb-6">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Verification Code
-                            </label>
-                            <OTPInput
-                                value={otp}
-                                onChange={setOtp}
-                            />
+                <div className="text-center mb-8">
+                    <div className="inline-flex items-center space-x-2 mb-4">
+                        <div className="bg-[#7172f9] p-3 rounded-xl">
+                            <span className="text-white font-bold text-2xl">H</span>
                         </div>
+                        <h1 className="text-2xl font-bold text-gray-900">Hamro Rooms</h1>
+                    </div>
+                </div>
 
-                        <div>
-                            <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700">
-                                New Password
-                            </label>
-                            <div className="mt-1 relative rounded-md shadow-sm">
-                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <Lock className="h-5 w-5 text-gray-400" />
+                <div className="bg-white py-8 px-4 shadow-xl sm:rounded-2xl sm:px-10 border border-gray-100">
+                    <div className="mb-6">
+                        <h2 className="text-2xl font-bold text-gray-900">
+                            {step === 1 ? 'Verify Code' : 'Set New Password'}
+                        </h2>
+                        <p className="mt-2 text-sm text-gray-600">
+                            {step === 1
+                                ? `Enter the 6-digit code sent to ${email}`
+                                : 'Please enter a strong password for your account'}
+                        </p>
+                    </div>
+
+                    {step === 1 ? (
+                        <form className="space-y-6" onSubmit={handleVerifyOTP}>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-4 text-center">
+                                    Verification Code
+                                </label>
+                                <div className="flex justify-center">
+                                    <OTPInput value={otp} onChange={setOtp} />
                                 </div>
-                                <input
-                                    id="newPassword"
-                                    name="newPassword"
-                                    type="password"
-                                    required
-                                    value={newPassword}
-                                    onChange={(e) => setNewPassword(e.target.value)}
-                                    className="block w-full pl-10 sm:text-sm border-gray-300 rounded-md focus:ring-primary focus:border-primary"
-                                    placeholder="At least 8 characters"
-                                />
                             </div>
-                        </div>
 
-                        <div>
-                            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-                                Confirm New Password
-                            </label>
-                            <div className="mt-1 relative rounded-md shadow-sm">
-                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <Lock className="h-5 w-5 text-gray-400" />
+                            {error && (
+                                <div className="rounded-xl bg-red-50 p-4 border border-red-100">
+                                    <div className="text-sm text-red-700">{error}</div>
                                 </div>
-                                <input
-                                    id="confirmPassword"
-                                    name="confirmPassword"
-                                    type="password"
-                                    required
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    className="block w-full pl-10 sm:text-sm border-gray-300 rounded-md focus:ring-primary focus:border-primary"
-                                    placeholder="Repeat your new password"
-                                />
-                            </div>
-                        </div>
+                            )}
 
-                        {error && (
-                            <div className="rounded-md bg-red-50 p-4">
-                                <div className="text-sm text-red-700">{error}</div>
-                            </div>
-                        )}
-
-                        {success && (
-                            <div className="rounded-md bg-green-50 p-4 flex items-center">
-                                <CheckCircle className="h-5 w-5 text-green-400 mr-2" />
-                                <div className="text-sm text-green-700">{success}</div>
-                            </div>
-                        )}
-
-                        <div>
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 transition-all"
+                                className="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white bg-[#7172f9] hover:bg-[#7172f9]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#7172f9] disabled:opacity-50 transition-all font-semibold"
+                            >
+                                {isLoading ? <RefreshCw className="animate-spin h-5 w-5" /> : 'Verify Code'}
+                            </button>
+                        </form>
+                    ) : (
+                        <form className="space-y-6" onSubmit={handleResetPassword}>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    New Password
+                                </label>
+                                <div className="relative rounded-md shadow-sm">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <Lock className="h-5 w-5 text-gray-400" />
+                                    </div>
+                                    <input
+                                        type={showPassword ? 'text' : 'password'}
+                                        required
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        className="block w-full pl-10 pr-10 py-3 sm:text-sm border-gray-200 rounded-xl focus:ring-[#7172f9] focus:border-[#7172f9] transition-all"
+                                        placeholder="Min. 8 characters"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                    >
+                                        {showPassword ? (
+                                            <EyeOff className="h-5 w-5 text-gray-400" />
+                                        ) : (
+                                            <Eye className="h-5 w-5 text-gray-400" />
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Confirm New Password
+                                </label>
+                                <div className="relative rounded-md shadow-sm">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <Lock className="h-5 w-5 text-gray-400" />
+                                    </div>
+                                    <input
+                                        type={showConfirmPassword ? 'text' : 'password'}
+                                        required
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        className="block w-full pl-10 pr-10 py-3 sm:text-sm border-gray-200 rounded-xl focus:ring-[#7172f9] focus:border-[#7172f9] transition-all"
+                                        placeholder="Repeat your password"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                        className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                    >
+                                        {showConfirmPassword ? (
+                                            <EyeOff className="h-5 w-5 text-gray-400" />
+                                        ) : (
+                                            <Eye className="h-5 w-5 text-gray-400" />
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {error && (
+                                <div className="rounded-xl bg-red-50 p-4 border border-red-100">
+                                    <div className="text-sm text-red-700">{error}</div>
+                                </div>
+                            )}
+
+                            <button
+                                type="submit"
+                                disabled={isLoading}
+                                className="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white bg-[#7172f9] hover:bg-[#7172f9]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#7172f9] disabled:opacity-50 transition-all font-semibold"
                             >
                                 {isLoading ? <RefreshCw className="animate-spin h-5 w-5" /> : 'Reset Password'}
                             </button>
-                        </div>
-                    </form>
+                        </form>
+                    )}
+
+                    <div className="mt-8 text-center">
+                        <button
+                            onClick={() => navigate('/login')}
+                            className="inline-flex items-center text-sm font-medium text-[#7172f9] hover:text-[#7172f9]/80 transition-colors"
+                        >
+                            <ArrowLeft className="h-4 w-4 mr-2" />
+                            Back to Login
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

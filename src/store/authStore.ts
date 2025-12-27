@@ -18,10 +18,11 @@ interface AuthStore extends AuthState {
   verifyEmail: (otp: string) => Promise<{ success: boolean; message?: string }>;
   resendOTP: () => Promise<{ success: boolean; message?: string }>;
   forgotPassword: (email: string) => Promise<{ success: boolean; message?: string }>;
+  verifyResetOTP: (email: string, otp: string) => Promise<{ success: boolean; message?: string }>;
   resetPassword: (data: any) => Promise<{ success: boolean; message?: string }>;
 }
 
-const getRedirectPath = (role: User['role']) => {
+export const getRedirectPath = (role: User['role']) => {
   switch (role) {
     case 'admin':
       return '/admin-dashboard';
@@ -286,6 +287,21 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Failed to send reset OTP');
       return { success: true };
+    } catch (error: any) {
+      return { success: false, message: error.message };
+    }
+  },
+
+  verifyResetOTP: async (email: string, otp: string) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/verify-reset-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Verification failed');
+      return { success: true, message: data.message };
     } catch (error: any) {
       return { success: false, message: error.message };
     }

@@ -1,22 +1,32 @@
 // src/components/auth/LoginForm.tsx
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '../ui/card';
 import { useToast } from '../../hooks/use-toast';
-import { useAuthStore } from '../../store/authStore';
-import { Link } from 'react-router-dom';
+import { useAuthStore, getRedirectPath } from '../../store/authStore';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 const LoginForm: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  const { login, isLoading } = useAuthStore();
+  const { login, isLoading, isAuthenticated, user } = useAuthStore();
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      const from = (location.state as any)?.from?.pathname || getRedirectPath(user.role);
+      navigate(from, { replace: true });
+    }
+  }, [isAuthenticated, user, navigate, location]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,6 +38,7 @@ const LoginForm: React.FC = () => {
         title: "Login Successful",
         description: "Welcome back! Redirecting...",
       });
+      // Redirection is handled by the useEffect above
     } else {
       toast({
         title: "Login Failed",

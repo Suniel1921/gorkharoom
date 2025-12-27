@@ -98,6 +98,14 @@ const LoginForm: React.FC = () => {
                     )}
                   </Button>
                 </div>
+                <div className="flex justify-end">
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs text-[#7172f9] hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
               </div>
 
               <Button type="submit" className="w-full bg-[#7172f9] hover:bg-[#7172f9]/90" disabled={isLoading}>

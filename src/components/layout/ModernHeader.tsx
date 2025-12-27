@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, User, LogOut, Settings, Grid, LogIn, LayoutDashboard } from 'lucide-react';
+import { Search, User, LogOut, Settings, Grid, LogIn, LayoutDashboard, Shield, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -88,8 +88,23 @@ const ModernHeader: React.FC = () => {
               <DropdownMenuContent className="w-56 bg-background/95 backdrop-blur-sm border-border/50" align="end">
                 <div className="flex items-center justify-start gap-2 p-2">
                   <div className="flex flex-col space-y-1 leading-none">
-                    <p className="font-medium">{user?.name}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="font-medium">{user?.name}</p>
+                      {user?.isEmailVerified ? (
+                        <Shield className="h-3 w-3 text-green-500" />
+                      ) : (
+                        <AlertCircle className="h-3 w-3 text-amber-500" />
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground">{user?.email}</p>
+                    {!user?.isEmailVerified && (
+                      <button
+                        onClick={() => navigate('/verify-email')}
+                        className="text-[10px] text-amber-600 hover:underline text-left mt-1 font-bold"
+                      >
+                        Verify Email Now
+                      </button>
+                    )}
                   </div>
                 </div>
                 <DropdownMenuSeparator />

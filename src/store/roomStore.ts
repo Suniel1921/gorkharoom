@@ -7,15 +7,20 @@ interface RoomStore {
     currentRoom: Room | null;
     isLoading: boolean;
     error: string | null;
+    selectedCategory: string;
     fetchAllRooms: () => Promise<void>;
+    fetchAllRoomsAdmin: () => Promise<void>;
     fetchFeaturedRooms: () => Promise<void>;
     fetchRoomBySlug: (slug: string) => Promise<void>;
     fetchOwnerRooms: () => Promise<void>;
+    setSelectedCategory: (category: string) => void;
     createRoom: (formData: FormData) => Promise<{ success: boolean; message?: string }>;
     updateRoom: (id: string, formData: FormData) => Promise<{ success: boolean; message?: string }>;
     deleteRoom: (id: string) => Promise<{ success: boolean; message?: string }>;
     toggleAvailability: (id: string) => Promise<{ success: boolean; message?: string }>;
     updateRoomStatus: (id: string, status: 'approved' | 'pending' | 'rejected', rejectionReason?: string) => Promise<{ success: boolean; message?: string }>;
+    fetchAdminReports: () => Promise<void>;
+    adminReports: any | null;
 }
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL}/rooms`;
@@ -34,6 +39,12 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
     currentRoom: null,
     isLoading: false,
     error: null,
+    selectedCategory: 'all',
+    adminReports: null,
+
+    setSelectedCategory: (category: string) => {
+        set({ selectedCategory: category });
+    },
 
     fetchAllRooms: async () => {
         set({ isLoading: true, error: null });
@@ -60,6 +71,21 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
             const mappedRooms = data.map(mapRoomData).slice(0, 3);
 
             set({ featuredRooms: mappedRooms, isLoading: false });
+        } catch (error: any) {
+            set({ error: error.message, isLoading: false });
+        }
+    },
+
+    fetchAllRoomsAdmin: async () => {
+        set({ isLoading: true, error: null });
+        try {
+            const response = await fetch(`${API_BASE_URL}/admin/all`, { credentials: 'include' });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || 'Failed to fetch admin rooms');
+
+            const mappedRooms = data.map(mapRoomData);
+
+            set({ rooms: mappedRooms, isLoading: false });
         } catch (error: any) {
             set({ error: error.message, isLoading: false });
         }
@@ -194,6 +220,19 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
         } catch (error: any) {
             set({ error: error.message, isLoading: false });
             return { success: false, message: error.message };
+        }
+    },
+
+    fetchAdminReports: async () => {
+        set({ isLoading: true, error: null });
+        try {
+            const response = await fetch(`${API_BASE_URL}/admin/reports`, { credentials: 'include' });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || 'Failed to fetch admin reports');
+
+            set({ adminReports: data, isLoading: false });
+        } catch (error: any) {
+            set({ error: error.message, isLoading: false });
         }
     }
 }));

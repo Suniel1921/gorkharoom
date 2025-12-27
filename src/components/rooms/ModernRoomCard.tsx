@@ -1,6 +1,6 @@
 // frontend/src/components/rooms/ModernRoomCard.tsx
-import React from 'react';
-import { MapPin, User, Wifi, Car, Heart, Share, Eye, Edit3, Trash2, CheckCircle2, Clock, XCircle, Home } from 'lucide-react';
+import React, { useState } from 'react';
+import { MapPin, User, Wifi, Car, Heart, Share, Eye, Edit3, Trash2, CheckCircle2, Clock, XCircle, Home, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Room } from '../../types/room';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -29,6 +29,8 @@ const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
   onReject,
   onSetPending,
 }) => {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
   const getStatusConfig = (status: string) => {
     switch (status) {
       case 'approved':
@@ -47,16 +49,52 @@ const ModernRoomCard: React.FC<ModernRoomCardProps> = ({
   return (
     <Card className="group overflow-hidden border border-gray-100 bg-white hover:border-[#7172f9]/30 transition-all duration-500 hover:-translate-y-2 rounded-[2.5rem]">
       {/* Image Container */}
-      <div className="relative aspect-[4/3] overflow-hidden">
-        {room.images && room.images.length > 0 && room.images[0]?.url ? (
-          <img
-            src={room.images[0].url}
-            alt={room.title}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out"
-            onError={(e) => {
-              e.currentTarget.src = 'https://via.placeholder.com/800x600?text=No+Image';
-            }}
-          />
+      <div className="relative aspect-[4/3] overflow-hidden group/image">
+        {room.images && room.images.length > 0 ? (
+          <>
+            <img
+              src={room.images[currentImageIndex]?.url || room.images[0]?.url}
+              alt={room.title}
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out"
+              onError={(e) => {
+                e.currentTarget.src = 'https://via.placeholder.com/800x600?text=No+Image';
+              }}
+            />
+
+            {/* Carousel Arrows */}
+            {room.images.length > 1 && (
+              <>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCurrentImageIndex(prev => prev === 0 ? room.images.length - 1 : prev - 1);
+                  }}
+                  className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-1.5 rounded-full opacity-0 group-hover/image:opacity-100 transition-opacity z-10"
+                >
+                  <ChevronLeft size={16} className="text-black" />
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCurrentImageIndex(prev => prev === room.images.length - 1 ? 0 : prev + 1);
+                  }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-1.5 rounded-full opacity-0 group-hover/image:opacity-100 transition-opacity z-10"
+                >
+                  <ChevronRight size={16} className="text-black" />
+                </button>
+
+                {/* Dots */}
+                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-1.5 z-10">
+                  {room.images.map((_, idx) => (
+                    <div
+                      key={idx}
+                      className={`w-1.5 h-1.5 rounded-full transition-colors ${idx === currentImageIndex ? 'bg-white' : 'bg-white/50'}`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </>
         ) : (
           <div className="w-full h-full bg-gray-100 flex items-center justify-center">
             <span className="text-gray-400 font-medium">No Image Available</span>

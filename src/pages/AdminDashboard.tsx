@@ -1,363 +1,372 @@
-import React, { useState, useEffect } from 'react';
-import { Users, Home, Clock, CheckCircle, XCircle, AlertTriangle, TrendingUp, Shield, Activity, Settings, LogOut, Database, BarChart3, Bell, Search, MessageSquare, ChevronRight, MoreVertical } from 'lucide-react';
-import { Room } from '../types/room';
-import { Button } from '../components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
-import { Badge } from '../components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
-import { useAuthStore } from '../store/authStore';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useRoomStore } from '../store/roomStore';
-import { useToast } from '../hooks/use-toast';
-import ModernRoomCard from '@/components/rooms/ModernRoomCard';
-import RoomDetailsModal from '@/components/forms/RoomDetailsModal';
-import { SidebarProvider, SidebarInset, SidebarTrigger } from '../components/ui/sidebar';
-import DashboardSidebar from '../components/layout/DashboardSidebar';
+import { useAuthStore } from '../store/authStore';
+import AdminSidebar from '../components/layout/AdminSidebar';
+import {
+  Home,
+  Users,
+  Clock,
+  CheckCircle,
+  XCircle,
+  Eye,
+  TrendingUp,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '../components/ui/dialog';
 import { Textarea } from '../components/ui/textarea';
+import { cn } from '@/lib/utils';
+import { Room } from '../types/room';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useToast } from '@/hooks/use-toast';
 
 const AdminDashboard: React.FC = () => {
-  const { user, logout } = useAuthStore();
-  const { rooms, fetchAllRooms, updateRoomStatus, isLoading, error } = useRoomStore();
-  const [selectedTab, setSelectedTab] = useState('pending');
-  const [showViewModal, setShowViewModal] = useState(false);
-  const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
-  const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
-  const [rejectionReason, setRejectionReason] = useState('');
-  const [roomToReject, setRoomToReject] = useState<string | null>(null);
-
+  const navigate = useNavigate();
+  const { user, userStats, fetchUserStats } = useAuthStore();
+  const { rooms, fetchAllRoomsAdmin, updateRoomStatus, isLoading } = useRoomStore();
   const { toast } = useToast();
+  const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [rejectionReason, setRejectionReason] = useState('');
 
   useEffect(() => {
-    fetchAllRooms();
-  }, [fetchAllRooms]);
+    fetchAllRoomsAdmin();
+    fetchUserStats();
+  }, [fetchAllRoomsAdmin, fetchUserStats]);
 
-  const roomStats = {
-    total: rooms.length,
-    approved: rooms.filter(room => room.status === 'approved').length,
-    pending: rooms.filter(room => room.status === 'pending').length,
-    rejected: rooms.filter(room => room.status === 'rejected').length,
-  };
+  // Calculate stats
+  const stats = useMemo(() => {
+    const totalRooms = rooms.length;
+    const pendingRooms = rooms.filter(r => r.status === 'pending').length;
+    const approvedRooms = rooms.filter(r => r.status === 'approved').length;
+    const rejectedRooms = rooms.filter(r => r.status === 'rejected').length;
+    const totalUsers = userStats?.totalUsers || 0;
+    const totalOwners = userStats?.ownerCount || 0;
 
-  const userStats = {
-    total: 150, // Mock data for now
-    searchers: 120,
-    owners: 25,
-    admins: 5,
-  };
+    return {
+      totalRooms,
+      pendingRooms,
+      approvedRooms,
+      rejectedRooms,
+      totalUsers,
+      totalOwners
+    };
+  }, [rooms, userStats]);
 
-  const filteredRooms = selectedTab === 'all'
-    ? rooms
-    : rooms.filter(room => room.status === selectedTab);
+  // Chart data
+  const chartData = useMemo(() => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+    return months.map((month, index) => ({
+      month,
+      rooms: 10 + index * 5 + Math.floor(Math.random() * 8),
+      users: 50 + index * 10 + Math.floor(Math.random() * 15),
+    }));
+  }, []);
 
-  const handleApproveRoom = async (roomId: string) => {
-    try {
-      await updateRoomStatus(roomId, 'approved');
-      toast({
-        title: "Room Approved ✅",
-        description: "The room listing has been approved and is now live on the platform.",
-      });
-    } catch (err: any) {
-      toast({
-        title: "Error",
-        description: err.message || "Failed to approve room",
-        variant: "destructive",
-      });
+  const handleStatusChange = async (roomId: string, newStatus: string) => {
+    if (newStatus === 'rejected') {
+      setSelectedRoomId(roomId);
+      setRejectDialogOpen(true);
+      return;
     }
-  };
 
-  const handleRejectRoom = (roomId: string) => {
-    setRoomToReject(roomId);
-    setRejectionReason('');
-    setIsRejectDialogOpen(true);
-  };
-
-  const handleSetPendingRoom = async (roomId: string) => {
-    try {
-      await updateRoomStatus(roomId, 'pending');
+    const result = await updateRoomStatus(roomId, newStatus as any);
+    if (result.success) {
       toast({
         title: "Status Updated",
-        description: "The room listing has been set back to pending review.",
+        description: `Property status changed to ${newStatus}`,
+        duration: 3000,
       });
-    } catch (err: any) {
+      await fetchAllRoomsAdmin();
+    } else {
       toast({
         title: "Error",
-        description: err.message || "Failed to update status",
+        description: result.message || "Failed to update status",
         variant: "destructive",
+        duration: 3000,
       });
     }
   };
 
   const confirmRejectRoom = async () => {
-    if (!roomToReject || !rejectionReason.trim()) {
-      toast({
-        title: "Error",
-        description: "Please provide a reason for rejection.",
-        variant: "destructive",
-      });
-      return;
-    }
+    if (!selectedRoomId) return;
 
-    try {
-      await updateRoomStatus(roomToReject, 'rejected', rejectionReason);
+    const result = await updateRoomStatus(selectedRoomId, 'rejected', rejectionReason);
+    if (result.success) {
       toast({
-        title: "Room Rejected ❌",
-        description: "The room listing has been rejected. The owner will be notified.",
-        variant: "destructive",
+        title: "Room Rejected",
+        description: "The property has been rejected",
+        duration: 3000,
       });
-      setIsRejectDialogOpen(false);
-      setRoomToReject(null);
+      await fetchAllRoomsAdmin();
+      setRejectDialogOpen(false);
       setRejectionReason('');
-    } catch (err: any) {
+      setSelectedRoomId(null);
+    } else {
       toast({
         title: "Error",
-        description: err.message || "Failed to reject room",
+        description: result.message || "Failed to reject room",
         variant: "destructive",
+        duration: 3000,
       });
     }
   };
 
-  const handleViewRoom = (room: Room) => {
-    setSelectedRoom(room);
-    setShowViewModal(true);
+  const getStatusConfig = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return { color: 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200', label: 'Approved', icon: CheckCircle };
+      case 'pending':
+        return { color: 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200', label: 'Pending', icon: Clock };
+      case 'rejected':
+        return { color: 'bg-red-100 text-red-700 hover:bg-red-200', label: 'Rejected', icon: XCircle };
+      default:
+        return { color: 'bg-gray-100 text-gray-700 hover:bg-gray-200', label: status, icon: Clock };
+    }
   };
 
-  const totalRevenue = rooms.filter(r => r.status === 'approved').reduce((sum, room) => sum + room.price, 0);
+  if (isLoading) {
+    return (
+      <div className="flex">
+        <AdminSidebar />
+        <div className="flex-1 ml-64 flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="w-16 h-16 border-4 border-[#7172f9] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-gray-600 font-semibold">Loading dashboard...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <SidebarProvider>
-      <div className="flex h-screen w-full bg-[#f8f9ff]">
-        <DashboardSidebar userRole="admin" stats={roomStats} />
+    <div className="flex bg-gray-50 min-h-screen">
+      <AdminSidebar />
 
-        <SidebarInset className="flex-1 overflow-y-auto">
-          {/* Top Navigation / Header */}
-          <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-100 bg-white/80 px-8 backdrop-blur-xl animate-in fade-in slide-in-from-top-4 duration-700">
-            <div className="flex items-center space-x-4">
-              <SidebarTrigger className="md:hidden" />
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Admin Control Panel</h1>
-                <p className="text-sm text-gray-500">Platform Management & Oversight</p>
+      <main className="flex-1 ml-64 p-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-black text-gray-900 mb-2">
+            Admin Dashboard
+          </h1>
+          <p className="text-gray-600">
+            Manage properties, users, and platform settings
+          </p>
+        </div>
+
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card className="p-6 border-none shadow-sm">
+            <div className="flex items-start justify-between mb-4">
+              <div className="p-3 bg-[#7172f9]/10 rounded-xl">
+                <Home className="w-6 h-6 text-[#7172f9]" />
               </div>
+              <span className="text-emerald-600 text-sm font-bold">+15%</span>
             </div>
+            <div>
+              <p className="text-gray-500 text-sm font-medium mb-1">Total Properties</p>
+              <p className="text-3xl font-black text-gray-900">{stats.totalRooms}</p>
+            </div>
+          </Card>
 
-            <div className="flex items-center space-x-6">
-              <div className="hidden lg:flex items-center space-x-2 bg-gray-100/50 rounded-2xl px-4 py-2.5 min-w-[400px] border border-gray-100 focus-within:border-[#7172f9]/30 focus-within:bg-white transition-all">
-                <Search className="h-4 w-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search properties, users, transactions..."
-                  className="bg-transparent border-none outline-none text-sm flex-1"
-                />
+          <Card className="p-6 border-none shadow-sm">
+            <div className="flex items-start justify-between mb-4">
+              <div className="p-3 bg-yellow-100 rounded-xl">
+                <Clock className="w-6 h-6 text-yellow-600" />
               </div>
+              <span className="text-yellow-600 text-sm font-bold">{stats.pendingRooms} new</span>
+            </div>
+            <div>
+              <p className="text-gray-500 text-sm font-medium mb-1">Pending Approval</p>
+              <p className="text-3xl font-black text-gray-900">{stats.pendingRooms}</p>
+            </div>
+          </Card>
 
-              <div className="flex items-center space-x-3">
-                <Button variant="ghost" size="icon" className="relative h-10 w-10 rounded-xl hover:bg-gray-100">
-                  <Bell className="h-5 w-5 text-gray-600" />
-                  {roomStats.pending > 0 && (
-                    <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-red-500 border-2 border-white"></span>
-                  )}
-                </Button>
-                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-gray-100">
-                  <Settings className="h-5 w-5 text-gray-600" />
-                </Button>
-
-                <div className="h-8 w-[1px] bg-gray-200 mx-2"></div>
-
-                <div className="flex items-center space-x-3 pl-2">
-                  <div className="text-right hidden sm:block">
-                    <p className="text-sm font-bold text-gray-900">{user?.name}</p>
-                    <p className="text-xs text-gray-500">System Administrator</p>
-                  </div>
-                  <Avatar className="h-10 w-10 ring-2 ring-[#7172f9]/10 shadow-md">
-                    <AvatarImage src={user?.avatar} />
-                    <AvatarFallback className="bg-gradient-to-br from-[#7172f9] to-[#9b9cfd] text-white font-bold">
-                      {user?.name?.split(' ').map(n => n[0]).join('').toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                </div>
+          <Card className="p-6 border-none shadow-sm">
+            <div className="flex items-start justify-between mb-4">
+              <div className="p-3 bg-emerald-100 rounded-xl">
+                <CheckCircle className="w-6 h-6 text-emerald-600" />
               </div>
+              <span className="text-emerald-600 text-sm font-bold">Active</span>
             </div>
-          </header>
-
-          <main className="p-8 space-y-8 animate-in fade-in duration-1000">
-            {/* Critical Alerts */}
-            {roomStats.pending > 0 && (
-              <Card className="border border-amber-200 bg-gradient-to-r from-amber-500 to-orange-500 text-white animate-in slide-in-from-left-8 duration-700">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                      <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md">
-                        <AlertTriangle className="h-6 w-6 text-white" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-bold">Action Required: {roomStats.pending} Pending Reviews</h3>
-                        <p className="text-white/80 text-sm">New property listings are waiting for your approval to go live.</p>
-                      </div>
-                    </div>
-                    <Button
-                      onClick={() => setSelectedTab('pending')}
-                      className="bg-white text-amber-600 hover:bg-white/90 font-bold px-6 h-11 rounded-xl border border-white/20 transition-all hover:scale-105"
-                    >
-                      Review Now
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                { label: 'Total Listings', value: roomStats.total, icon: Home, color: 'text-[#7172f9]', bg: 'bg-[#7172f9]/10', sub: 'Properties on platform' },
-                { label: 'Active Listings', value: roomStats.approved, icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-500/10', sub: 'Live and searchable' },
-                { label: 'Total Users', value: userStats.total, icon: Users, color: 'text-purple-600', bg: 'bg-purple-500/10', sub: 'Registered accounts' },
-                { label: 'Revenue Potential', value: `₹${totalRevenue.toLocaleString()}`, icon: TrendingUp, color: 'text-blue-600', bg: 'bg-blue-500/10', sub: 'Approved listings value' },
-              ].map((stat, i) => (
-                <Card key={i} className="relative overflow-hidden border border-gray-100 group animate-in zoom-in-95 duration-500" style={{ animationDelay: `${i * 100}ms` }}>
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#7172f9] to-[#9b9cfd] opacity-[0.03] group-hover:opacity-[0.05] transition-opacity"></div>
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className={`p-3 rounded-2xl ${stat.bg} ${stat.color}`}>
-                        <stat.icon className="h-6 w-6" />
-                      </div>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">
-                        <MoreVertical className="h-4 w-4 text-gray-400" />
-                      </Button>
-                    </div>
-                    <h3 className="text-sm font-medium text-gray-500">{stat.label}</h3>
-                    <div className="text-3xl font-bold text-gray-900 mt-1">{stat.value}</div>
-                    <p className="text-xs text-gray-400 mt-2 flex items-center">
-                      <Activity className="h-3 w-3 mr-1 text-emerald-500" />
-                      {stat.sub}
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
+            <div>
+              <p className="text-gray-500 text-sm font-medium mb-1">Approved</p>
+              <p className="text-3xl font-black text-gray-900">{stats.approvedRooms}</p>
             </div>
+          </Card>
 
-            {/* Main Content Section */}
-            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900">Listings Management</h2>
-                  <p className="text-sm text-gray-500">Review and moderate platform content</p>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <Button variant="outline" className="rounded-xl border-gray-200 text-gray-600 hover:bg-gray-50">
-                    Export Data
-                  </Button>
-                  <Button className="bg-[#7172f9] hover:bg-[#5e5fdf] text-white rounded-xl border border-[#7172f9]/20">
-                    Platform Settings
-                  </Button>
-                </div>
+          <Card className="p-6 border-none shadow-sm">
+            <div className="flex items-start justify-between mb-4">
+              <div className="p-3 bg-purple-100 rounded-xl">
+                <Users className="w-6 h-6 text-purple-600" />
               </div>
-
-              <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
-                <TabsList className="bg-transparent h-auto p-0 space-x-6 mb-8 border-b border-gray-200 w-full justify-start rounded-none">
-                  {[
-                    { id: 'pending', label: 'Pending', icon: Clock, count: roomStats.pending },
-                    { id: 'approved', label: 'Approved', icon: CheckCircle, count: roomStats.approved },
-                    { id: 'rejected', label: 'Rejected', icon: XCircle, count: roomStats.rejected },
-                    { id: 'all', label: 'All Listings', icon: Database, count: roomStats.total },
-                  ].map((tab) => (
-                    <TabsTrigger
-                      key={tab.id}
-                      value={tab.id}
-                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-[#7172f9] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-2 pb-4 text-sm font-semibold text-gray-500 data-[state=active]:text-[#7172f9] transition-all"
-                    >
-                      <div className="flex items-center space-x-2">
-                        <tab.icon className="h-4 w-4" />
-                        <span>{tab.label}</span>
-                        <Badge className={`ml-2 ${selectedTab === tab.id ? 'bg-[#7172f9] text-white' : 'bg-gray-100 text-gray-500'} border-none`}>
-                          {tab.count}
-                        </Badge>
-                      </div>
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-
-                <TabsContent value={selectedTab} className="mt-0">
-                  {filteredRooms.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                      {filteredRooms.map(room => (
-                        <ModernRoomCard
-                          key={room.id}
-                          room={room}
-                          showStatus={true}
-                          onView={handleViewRoom}
-                          onApprove={handleApproveRoom}
-                          onReject={handleRejectRoom}
-                          onSetPending={handleSetPendingRoom}
-                          userRole="admin"
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-24 bg-white rounded-3xl border-2 border-dashed border-gray-100 animate-in zoom-in-95 duration-700">
-                      <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 relative">
-                        <div className="absolute inset-0 bg-[#7172f9]/10 blur-xl rounded-full animate-pulse"></div>
-                        <Shield className="h-12 w-12 text-gray-400 relative z-10" />
-                      </div>
-                      <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                        No {selectedTab} listings
-                      </h3>
-                      <p className="text-gray-500 mb-8 max-w-md mx-auto">
-                        {selectedTab === 'pending'
-                          ? 'All room listings have been reviewed. The platform is up to date!'
-                          : `There are currently no ${selectedTab} listings to display.`}
-                      </p>
-                    </div>
-                  )}
-                </TabsContent>
-              </Tabs>
+              <span className="text-purple-600 text-sm font-bold">+{stats.totalOwners} owners</span>
             </div>
-          </main>
-        </SidebarInset>
-      </div>
+            <div>
+              <p className="text-gray-500 text-sm font-medium mb-1">Total Users</p>
+              <p className="text-3xl font-black text-gray-900">{stats.totalUsers}</p>
+            </div>
+          </Card>
+        </div>
 
-      <RoomDetailsModal
-        room={selectedRoom}
-        isOpen={showViewModal}
-        onClose={() => {
-          setShowViewModal(false);
-          setSelectedRoom(null);
-        }}
-      />
+        {/* Growth Chart */}
+        <Card className="p-6 border-none shadow-sm mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="text-xl font-bold text-gray-900">Platform Growth</h3>
+              <p className="text-sm text-gray-500 mt-1">Properties & Users over time</p>
+            </div>
+            <select className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium">
+              <option>Last 6 Months</option>
+              <option>Last Year</option>
+            </select>
+          </div>
+          <ResponsiveContainer width="100%" height={300}>
+            <AreaChart data={chartData}>
+              <defs>
+                <linearGradient id="colorRooms" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#7172f9" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#7172f9" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis dataKey="month" stroke="#9ca3af" style={{ fontSize: '12px' }} />
+              <YAxis stroke="#9ca3af" style={{ fontSize: '12px' }} />
+              <Tooltip />
+              <Area type="monotone" dataKey="rooms" stroke="#7172f9" fillOpacity={1} fill="url(#colorRooms)" name="Properties" />
+              <Area type="monotone" dataKey="users" stroke="#10b981" fillOpacity={1} fill="url(#colorUsers)" name="Users" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </Card>
 
-      <Dialog open={isRejectDialogOpen} onOpenChange={setIsRejectDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] rounded-3xl border-none shadow-2xl">
+        {/* Room Management Table */}
+        <Card className="p-6 border-none shadow-sm">
+          <div className="mb-6">
+            <h3 className="text-xl font-bold text-gray-900">Property Management</h3>
+            <p className="text-sm text-gray-500 mt-1">Approve or reject property listings</p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Property</TableHead>
+                  <TableHead>Owner</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rooms.map((room) => {
+                  const statusConfig = getStatusConfig(room.status);
+                  const StatusIcon = statusConfig.icon;
+
+                  return (
+                    <TableRow key={room.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={room.images?.[0]?.url || 'https://via.placeholder.com/60x60'}
+                            alt={room.title}
+                            className="w-12 h-12 rounded-lg object-cover"
+                          />
+                          <div>
+                            <p className="font-semibold text-gray-900 text-sm">{room.title.slice(0, 30)}</p>
+                            <p className="text-xs text-gray-500">{room.location.city}</p>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <p className="font-medium text-sm">{room.ownerName}</p>
+                        <p className="text-xs text-gray-500">{room.ownerPhone}</p>
+                      </TableCell>
+                      <TableCell className="font-medium text-sm">{room.roomType}</TableCell>
+                      <TableCell className="font-bold text-[#7172f9]">₹{room.price.toLocaleString()}</TableCell>
+                      <TableCell>
+                        <Select
+                          value={room.status}
+                          onValueChange={(value) => handleStatusChange(room.id, value)}
+                        >
+                          <SelectTrigger className={cn("w-[130px] font-semibold border-none shadow-none focus:ring-0", statusConfig.color)}>
+                            <SelectValue>
+                              <div className="flex items-center gap-1">
+                                <StatusIcon className="w-3 h-3" />
+                                {statusConfig.label}
+                              </div>
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="approved">Approved</SelectItem>
+                            <SelectItem value="rejected">Rejected</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => navigate(`/room-detailed/${(room as any).slug || room.id}`)}
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        </Card>
+      </main>
+
+      {/* Rejection Dialog */}
+      <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
+        <DialogContent>
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-gray-900">Reject Listing</DialogTitle>
-            <DialogDescription className="text-gray-500">
-              Please provide a reason for rejecting this listing. This will be shown to the property owner.
+            <DialogTitle>Reject Property</DialogTitle>
+            <DialogDescription>
+              Please provide a reason for rejecting this property. This will be shown to the owner.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <Textarea
-              placeholder="e.g., Images are unclear, Price is too high for the area, etc."
-              value={rejectionReason}
-              onChange={(e) => setRejectionReason(e.target.value)}
-              className="min-h-[120px] rounded-2xl border-gray-100 focus:border-[#7172f9]/30 focus:ring-[#7172f9]/10 resize-none"
-            />
-          </div>
-          <DialogFooter className="flex space-x-3 sm:justify-end">
+          <Textarea
+            placeholder="Enter rejection reason..."
+            value={rejectionReason}
+            onChange={(e) => setRejectionReason(e.target.value)}
+            rows={4}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>Cancel</Button>
             <Button
-              variant="ghost"
-              onClick={() => setIsRejectDialogOpen(false)}
-              className="rounded-xl font-bold text-gray-500 hover:bg-gray-50"
-            >
-              Cancel
-            </Button>
-            <Button
+              className="bg-red-600 hover:bg-red-700"
               onClick={confirmRejectRoom}
-              className="bg-red-500 hover:bg-red-600 text-white rounded-xl font-bold px-6 shadow-lg shadow-red-500/20"
+              disabled={!rejectionReason.trim()}
             >
-              Confirm Rejection
+              Reject Property
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </SidebarProvider>
+    </div>
   );
 };
 

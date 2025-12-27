@@ -7,11 +7,21 @@ import { ThemeProvider } from "./components/theme/ThemeProvider";
 import LoginForm from "./components/auth/LoginForm";
 import HomePage from "./pages/HomePage";
 import OwnerDashboard from "./pages/OwnerDashboard";
+import OwnerPropertiesPage from "./pages/OwnerPropertiesPage";
+import OwnerAnalyticsPage from "./pages/OwnerAnalyticsPage";
+import OwnerSettingsPage from "./pages/OwnerSettingsPage";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminPropertiesPage from "./pages/AdminPropertiesPage";
+import AdminUsersPage from "./pages/AdminUsersPage";
+import AdminSettingsPage from "./pages/AdminSettingsPage";
+import AdminReportsPage from "./pages/AdminReportsPage";
 import AllRoomsPage from "./pages/AllRoomsPage";
 import RoomDetailedPage from "./pages/RoomDetailedPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 // 1. Import from the Zustand store and useEffect from React
 import { useEffect } from "react";
@@ -47,6 +57,9 @@ const AppRoutes = () => {
       {/* Login page */}
       <Route path="/login" element={<LoginForm />} />
       <Route path="/register" element={<RegisterForm />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       {/* Searcher Dashboard Routes */}
 
@@ -69,23 +82,31 @@ const AppRoutes = () => {
         }
       />
       <Route
+        path="/owner-dashboard/properties"
+        element={
+          <ProtectedRoute requiredRole="owner">
+            <OwnerPropertiesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/owner-dashboard/analytics"
         element={
           <ProtectedRoute requiredRole="owner">
-            <OwnerDashboard />
+            <OwnerAnalyticsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/owner-dashboard/settings"
+        element={
+          <ProtectedRoute requiredRole="owner">
+            <OwnerSettingsPage />
           </ProtectedRoute>
         }
       />
 
       {/* Admin Dashboard Routes */}
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute requiredRole="admin">
-            <AdminDashboard />
-          </ProtectedRoute>
-        }
-      />
       <Route
         path="/admin-dashboard"
         element={
@@ -95,15 +116,39 @@ const AppRoutes = () => {
         }
       />
       <Route
-        path="/admin-dashboard/users"
+        path="/admin-dashboard/properties"
         element={
           <ProtectedRoute requiredRole="admin">
-            <AdminDashboard />
+            <AdminPropertiesPage />
           </ProtectedRoute>
         }
       />
       <Route
-        path="/admin-dashboard/analytics"
+        path="/admin-dashboard/users"
+        element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminUsersPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin-dashboard/reports"
+        element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminReportsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin-dashboard/settings"
+        element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminSettingsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
         element={
           <ProtectedRoute requiredRole="admin">
             <AdminDashboard />

@@ -18,11 +18,10 @@ export interface User {
   accountStatus?: 'active' | 'suspended' | 'pending';
   createdAt?: string;
   devices?: Array<{
-    platform: string;
-    os: string;
     model: string;
     lastUsed: string;
   }>;
+  loginMethod?: 'email' | 'google';
 }
 
 export interface UserStats {

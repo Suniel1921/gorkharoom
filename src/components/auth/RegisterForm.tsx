@@ -17,6 +17,7 @@ const RegisterForm: React.FC = () => {
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'owner' | 'seeker'>('owner');
   const [showPassword, setShowPassword] = useState(false);
+  const [emailError, setEmailError] = useState('');
   const { register, isLoading } = useAuthStore();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -27,6 +28,16 @@ const RegisterForm: React.FC = () => {
       toast({
         title: "Registration Failed",
         description: "Password must be at least 8 characters long.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Gmail-only validation
+    if (!email.toLowerCase().endsWith('@gmail.com')) {
+      toast({
+        title: "Registration Failed",
+        description: "We only accept Gmail accounts (@gmail.com)",
         variant: "destructive",
       });
       return;
@@ -130,10 +141,19 @@ const RegisterForm: React.FC = () => {
                   id="email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    // Check Gmail while typing (only if they've entered something with @)
+                    if (e.target.value.includes('@') && !e.target.value.toLowerCase().endsWith('@gmail.com')) {
+                      setEmailError('We only accept Gmail accounts (@gmail.com)');
+                    } else {
+                      setEmailError('');
+                    }
+                  }}
+                  placeholder="Enter your Gmail address"
                   required
                 />
+                {emailError && <p className="text-xs text-red-500">{emailError}</p>}
               </div>
 
               <div className="space-y-2">

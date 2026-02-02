@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { useToast } from '../../hooks/use-toast';
 import { useAuthStore, getRedirectPath } from '../../store/authStore';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 
 const LoginForm: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -46,6 +47,47 @@ const LoginForm: React.FC = () => {
         variant: "destructive",
       });
     }
+  };
+
+  const handleGoogleSuccess = async (credentialResponse: any) => {
+    try {
+      const { googleLogin } = useAuthStore.getState();
+      await googleLogin(credentialResponse.credential);
+
+      toast({
+        title: "Login Successful",
+        description: "Welcome! Signed in with Google.",
+      });
+
+      console.log('Google login successful, checking user state...');
+      // Redirect after successful login
+      const updatedUser = useAuthStore.getState().user;
+      console.log('Updated user:', updatedUser);
+
+      if (updatedUser) {
+        const redirectPath = getRedirectPath(updatedUser.role);
+        console.log('Redirecting to:', redirectPath);
+        const from = (location.state as any)?.from?.pathname || redirectPath;
+        navigate(from, { replace: true });
+      } else {
+        console.error('User state is null after successful login');
+      }
+    } catch (error: any) {
+      console.error('Google login error:', error);
+      toast({
+        title: "Google Login Failed",
+        description: error?.response?.data?.message || "Failed to sign in with Google.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleGoogleError = () => {
+    toast({
+      title: "Google Login Failed",
+      description: "Failed to sign in with Google. Please try again.",
+      variant: "destructive",
+    });
   };
 
   return (
@@ -122,6 +164,30 @@ const LoginForm: React.FC = () => {
               <Button type="submit" className="w-full bg-[#7172f9] hover:bg-[#7172f9]/90" disabled={isLoading}>
                 {isLoading ? 'Signing in...' : 'Sign In'}
               </Button>
+
+              {/* Divider */}
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-white px-2 text-muted-foreground">Or continue with</span>
+                </div>
+              </div>
+
+              {/* Google Sign-In */}
+              <div className="flex justify-center">
+                <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || ''}>
+                  <GoogleLogin
+                    onSuccess={handleGoogleSuccess}
+                    onError={handleGoogleError}
+                    theme="outline"
+                    size="large"
+                    text="signin_with"
+                    width="100%"
+                  />
+                </GoogleOAuthProvider>
+              </div>
             </form>
           </CardContent>
           <CardFooter className="flex justify-center">

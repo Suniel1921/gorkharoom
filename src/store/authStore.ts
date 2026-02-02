@@ -9,6 +9,7 @@ interface AuthStore extends AuthState {
   users: User[];
   register: (credentials: RegisterCredentials) => Promise<{ success: boolean; message?: string }>;
   login: (credentials: LoginCredentials) => Promise<{ success: boolean; message?: string }>;
+  googleLogin: (idToken: string) => Promise<{ success: boolean; message?: string; user?: User }>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   fetchUserStats: () => Promise<void>;
@@ -99,6 +100,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       if (!response.ok) throw new Error(data.message || 'Registration failed');
 
       const user: User = data;
+      if ('token' in user) delete (user as any).token;
       localStorage.setItem('user', JSON.stringify(user));
       set({ user, isAuthenticated: true, isLoading: false });
 
@@ -124,10 +126,36 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       if (!response.ok) throw new Error(data.message || 'Login failed');
 
       const user: User = data;
+      if ('token' in user) delete (user as any).token;
       localStorage.setItem('user', JSON.stringify(user));
       set({ user, isAuthenticated: true, isLoading: false });
 
       return { success: true };
+    } catch (error: any) {
+      set({ isLoading: false });
+      return { success: false, message: error.message };
+    }
+  },
+
+  googleLogin: async (idToken: string) => {
+    set({ isLoading: true });
+    try {
+      const response = await fetch(`${API_BASE_URL}/google`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+        credentials: 'include',
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Google login failed');
+
+      const user: User = data;
+      if ('token' in user) delete (user as any).token;
+      localStorage.setItem('user', JSON.stringify(user));
+      set({ user, isAuthenticated: true, isLoading: false });
+
+      return { success: true, user };
     } catch (error: any) {
       set({ isLoading: false });
       return { success: false, message: error.message };
@@ -152,6 +180,13 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   checkAuth: async () => {
     if (get().isAuthenticated) {
       set({ isLoading: false });
+      return;
+    }
+
+    // On web, we check if we have a user in localStorage as a hint
+    // If not, we don't strictly need to call check-auth every time unless we want to be sure
+    if (!localStorage.getItem('user')) {
+      set({ user: null, isAuthenticated: false, isLoading: false });
       return;
     }
 

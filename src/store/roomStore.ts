@@ -53,7 +53,8 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
             const data = await response.json();
             if (!response.ok) throw new Error(data.message || 'Failed to fetch rooms');
 
-            const mappedRooms = data.map(mapRoomData);
+            const roomsData = Array.isArray(data) ? data : (data.rooms || []);
+            const mappedRooms = roomsData.map(mapRoomData);
 
             set({ rooms: mappedRooms, isLoading: false });
         } catch (error: any) {
@@ -68,7 +69,8 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
             const data = await response.json();
             if (!response.ok) throw new Error(data.message || 'Failed to fetch rooms');
 
-            const mappedRooms = data.map(mapRoomData).slice(0, 3);
+            const roomsData = Array.isArray(data) ? data : (data.rooms || []);
+            const mappedRooms = roomsData.map(mapRoomData).slice(0, 3);
 
             set({ featuredRooms: mappedRooms, isLoading: false });
         } catch (error: any) {
